@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import { contact } from "@/lib/content";
+import { getSiteSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/motion/Parallax";
@@ -13,12 +13,13 @@ type CtaBannerProps = {
 };
 
 /** Compact dark CTA card that closes every inner page (the homepage keeps its larger contact section). */
-export function CtaBanner({
+export async function CtaBanner({
   eyebrow = "Get in touch",
   title = "Tell us what you're solving for.",
   description = "Private commercial enquiries — hospitals, hotels, small businesses — get a response within one business day from our expert consultants.",
   primary = { label: "Get in touch", href: "/contact", enquire: "" },
 }: CtaBannerProps) {
+  const contact = await getSiteSettings();
   // Art direction: a wide crop for the desktop card, the full frame for taller mobile cards.
   const common = { alt: "", sizes: "(min-width: 1600px) 1360px, 100vw", quality: 75 };
   const {

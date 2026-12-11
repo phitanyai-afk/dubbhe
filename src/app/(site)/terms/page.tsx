@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { company, contact } from "@/lib/content";
+import { company } from "@/lib/content";
+import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 
 export const metadata: Metadata = {
@@ -69,7 +70,7 @@ const sections: LegalSection[] = [
     title: "Changes and contact",
     body: (
       <p>
-        We may update these terms; the date above shows the latest version. Questions: <a href={`mailto:${contact.email}`}>{contact.email}</a>. See also our{" "}
+        We may update these terms; the date above shows the latest version. Questions: <EmailLink />. See also our{" "}
         <Link href="/privacy">Privacy Policy</Link>.
       </p>
     ),

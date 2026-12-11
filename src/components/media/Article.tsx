@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { formatDate, type Post } from "@/lib/media";
-import { socials } from "@/lib/content";
+import { getSiteSettings } from "@/lib/settings";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { PostCard } from "@/components/media/PostCard";
@@ -22,7 +22,8 @@ function shareLinks(url: string, title: string) {
 }
 
 /** Detail template shared by news/events and blog posts. */
-export function Article({ post, section, base, related }: { post: Post; section: { label: string; href: string }; base: string; related: Post[] }) {
+export async function Article({ post, section, base, related }: { post: Post; section: { label: string; href: string }; base: string; related: Post[] }) {
+  const { socials } = await getSiteSettings();
   const url = `${site}${base}/${post.slug}`;
   const meta = post.event ? `${post.category}  ·  ${post.event.when}  ·  ${post.event.city}` : `${post.category}  ·  ${formatDate(post.date)}${post.readTime ? `  ·  ${post.readTime}` : ""}`;
   const toc = post.body.filter((b) => b.heading);
@@ -145,7 +146,7 @@ export function Article({ post, section, base, related }: { post: Post; section:
                   </li>
                 ))}
               </ul>
-              <p className="sr-only">Follow us on {socials.map((s) => s.label).join(", ")}.</p>
+              {socials.length > 0 && <p className="sr-only">Follow us on {socials.map((s) => s.label).join(", ")}.</p>}
             </div>
           </aside>
         </Reveal>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { company, contact } from "@/lib/content";
+import { company } from "@/lib/content";
+import { EmailLink, AddressText } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 
 export const metadata: Metadata = {
@@ -16,11 +17,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          This website is operated by <strong>{company.legalName}</strong> (CIN {company.cin}), registered office at {company.address.lines.join(", ")}. This notice also covers
+          This website is operated by <strong>{company.legalName}</strong> (CIN {company.cin}), registered office at <AddressText />. This notice also covers
           our Dubhe Richus division.
         </p>
         <p>
-          Questions about this notice can be sent to <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+          Questions about this notice can be sent to <EmailLink />.
         </p>
       </>
     ),
@@ -60,7 +61,7 @@ const sections: LegalSection[] = [
     title: "Consent",
     body: (
       <p>
-        By submitting a form you consent to these purposes. You can withdraw consent at any time by writing to <a href={`mailto:${contact.email}`}>{contact.email}</a>; we will
+        By submitting a form you consent to these purposes. You can withdraw consent at any time by writing to <EmailLink />; we will
         stop processing your data for those purposes, except where the law requires us to keep it.
       </p>
     ),
@@ -109,7 +110,7 @@ const sections: LegalSection[] = [
     title: "Grievance Officer",
     body: (
       <p>
-        {company.grievance.name}, {company.legalName}, {company.address.lines.join(", ")}. Email: <a href={`mailto:${company.grievance.email}`}>{company.grievance.email}</a>.
+        {company.grievance.name}, {company.legalName}, <AddressText />. Email: <a href={`mailto:${company.grievance.email}`}>{company.grievance.email}</a>.
         We respond to grievances within 30 days.
       </p>
     ),

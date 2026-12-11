@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { company, contact, footer } from "@/lib/content";
+import { company, footer } from "@/lib/content";
+import { getSiteSettings } from "@/lib/settings";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
 import { Reveal } from "@/components/motion/Reveal";
 
-export function Footer() {
+export async function Footer() {
+  const contact = await getSiteSettings();
   return (
     <footer
       className="text-white"
@@ -85,7 +87,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-divider pt-6 font-sans text-xs leading-5 text-muted">
           <p className="max-w-[960px]">
-            {company.legalName} · CIN {company.cin} · GSTIN {company.gstin} · Registered office: {company.address.lines.join(", ")}
+            {company.legalName} · CIN {company.cin} · GSTIN {company.gstin} · Registered office: {contact.address.lines.join(", ")}
           </p>
           <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
             <p>© 2026 {company.shortName}</p>

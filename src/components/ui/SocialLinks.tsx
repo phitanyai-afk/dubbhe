@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { socials } from "@/lib/content";
+import { getSiteSettings, type SocialNetwork } from "@/lib/settings";
 
-type IconName = (typeof socials)[number]["icon"];
+type IconName = SocialNetwork;
 
 /** Brand glyphs, drawn as single-colour outlines so they inherit `currentColor`. */
 const paths: Record<IconName, React.ReactNode> = {
@@ -46,8 +46,10 @@ export function SocialIcon({ name, className }: { name: IconName; className?: st
   );
 }
 
-/** Row of round social buttons. `tone="dark"` for dark backgrounds. */
-export function SocialLinks({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
+/** Row of round social buttons from the CMS settings. `tone="dark"` for dark backgrounds. */
+export async function SocialLinks({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
+  const { socials } = await getSiteSettings();
+  if (!socials.length) return null;
   return (
     <ul className={clsx("flex flex-wrap items-center gap-2", className)}>
       {socials.map((s) => (

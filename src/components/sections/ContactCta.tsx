@@ -1,11 +1,12 @@
 import Image from "next/image";
-import { contact } from "@/lib/content";
+import { getSiteSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/Button";
 import { icons } from "@/components/ui/MaskIcon";
 import { Reveal } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/motion/Parallax";
 
-export function ContactCta() {
+export async function ContactCta() {
+  const contact = await getSiteSettings();
   return (
     <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 bg-white">
       <Reveal className="container-x flex flex-col gap-10 py-16 md:gap-12 md:py-20 xl:flex-row xl:items-center">

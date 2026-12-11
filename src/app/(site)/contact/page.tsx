@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { company, contact, serviceBookingLink } from "@/lib/content";
+import { company, serviceBookingLink } from "@/lib/content";
+import { getSiteSettings } from "@/lib/settings";
 import { PageHero } from "@/components/inner/PageHero";
 import { EnquiryForm } from "@/components/inner/EnquiryForm";
 import { MapEmbed } from "@/components/inner/MapEmbed";
@@ -9,14 +10,18 @@ import { SocialLinks } from "@/components/ui/SocialLinks";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Send Dubhe Merak an enquiry, book a service visit, call ${contact.phoneDisplay} or message us on WhatsApp. Commercial enquiries get a response within one business day.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { phoneDisplay } = await getSiteSettings();
+  return {
+    title: "Contact",
+    description: `Send Dubhe Merak an enquiry, book a service visit, call ${phoneDisplay} or message us on WhatsApp. Commercial enquiries get a response within one business day.`,
+  };
+}
 
 const label = "font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getSiteSettings();
   return (
     <>
       <PageHero
@@ -47,7 +52,7 @@ export default function ContactPage() {
               <p className={label}>Corporate office</p>
               <address className="font-display text-[22px] leading-[30px] font-light not-italic">
                 <span className="block">{company.legalName}</span>
-                {company.address.lines.map((l) => (
+                {contact.address.lines.map((l) => (
                   <span key={l} className="block">
                     {l}
                   </span>
@@ -112,7 +117,7 @@ export default function ContactPage() {
         </Reveal>
       </section>
 
-      <MapEmbed query={company.address.mapQuery} />
+      <MapEmbed embedUrl={contact.address.embedUrl} mapUrl={contact.address.mapUrl} label={contact.address.lines.join(", ")} />
     </>
   );
 }

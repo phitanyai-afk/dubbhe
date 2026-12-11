@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { icons } from "@/components/ui/MaskIcon";
 import { Reveal } from "@/components/motion/Reveal";
 
-export function BrandMarquee() {
+/** `phoneHref` comes from the CMS settings (this is a client component, so the page passes it in). */
+export function BrandMarquee({ phoneHref }: { phoneHref: string }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -55,7 +56,7 @@ export function BrandMarquee() {
           </p>
         </div>
         <div data-reveal>
-          <Button variant="outline" href="tel:+919847922777" icon={icons.call}>
+          <Button variant="outline" href={phoneHref} icon={icons.call}>
             Book a Call
           </Button>
         </div>

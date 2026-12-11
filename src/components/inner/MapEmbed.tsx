@@ -13,18 +13,17 @@ const subscribe = (cb: () => void) => {
  * Click-to-load Google map. Nothing from Google loads (and no cookies are
  * set) until the visitor asks for the map or has allowed embedded content.
  */
-export function MapEmbed({ query }: { query: string }) {
+export function MapEmbed({ embedUrl, mapUrl, label }: { embedUrl: string; mapUrl: string; label: string }) {
   const [clicked, setLoad] = useState(false);
   const consented = useSyncExternalStore(subscribe, () => readConsent()?.embeds ?? false, () => false);
   const load = clicked || consented;
-  const q = encodeURIComponent(query);
 
   return (
     <section aria-label="Map" className="relative h-[360px] bg-[#dfe6ec] md:h-[480px]">
       {load ? (
         <iframe
           title="Dubhe Merak office on Google Maps"
-          src={`https://www.google.com/maps?q=${q}&output=embed`}
+          src={embedUrl}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="size-full border-0 grayscale-[35%]"
@@ -39,7 +38,7 @@ export function MapEmbed({ query }: { query: string }) {
           }}
         >
           <Image src="/images/icons/icon-pin.svg" alt="" width={48} height={48} />
-          <p className="font-display text-xl leading-7">South Kalamassery, Ernakulam</p>
+          <p className="max-w-[560px] font-display text-xl leading-7">{label}</p>
           <p className="max-w-[420px] font-sans text-sm leading-5 text-black/60">Loading the map lets Google set cookies on your device.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button
@@ -50,7 +49,7 @@ export function MapEmbed({ query }: { query: string }) {
               Load map
             </button>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${q}`}
+              href={mapUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-3xl border border-black/20 px-5 py-3 font-sans text-base leading-6 font-bold transition-colors hover:border-ink"

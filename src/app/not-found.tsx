@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { contact } from "@/lib/content";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
+import { PhoneLink } from "@/components/ui/SiteContact";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -36,9 +36,7 @@ export default function NotFound() {
             <h1 className="font-display text-[clamp(2rem,1.4rem+2vw,3rem)] leading-tight font-medium">This page has run dry.</h1>
             <p className="font-sans text-base leading-7 font-light text-white/75 md:text-lg">
               The link may be old, or the page may have moved. Try one of these, or call us on{" "}
-              <a href={contact.phoneHref} className="text-brand hover:text-white">
-                {contact.phoneDisplay}
-              </a>
+              <PhoneLink className="text-brand hover:text-white" />
               .
             </p>
           </div>

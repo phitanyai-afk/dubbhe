@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { contact } from "@/lib/content";
+import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
 
@@ -69,7 +69,7 @@ const sections: LegalSection[] = [
     title: "More information",
     body: (
       <p>
-        See our <Link href="/privacy">Privacy Policy</Link> or write to <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+        See our <Link href="/privacy">Privacy Policy</Link> or write to <EmailLink />.
       </p>
     ),
   },
