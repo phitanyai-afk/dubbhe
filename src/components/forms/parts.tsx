@@ -87,11 +87,13 @@ export function Consent({ id }: { id: string }) {
   );
 }
 
-export function SubmitButton({ children }: { children: ReactNode }) {
+export function SubmitButton({ children, pending = false }: { children: ReactNode; pending?: boolean }) {
   return (
     <button
       type="submit"
-      className="group inline-flex items-center gap-2 rounded-3xl bg-black py-3 pr-3 pl-5 font-sans text-base leading-6 font-bold text-white transition-[background-color,scale] duration-300 hover:bg-ink/85 active:scale-[0.97]"
+      disabled={pending}
+      aria-busy={pending}
+      className="group inline-flex items-center gap-2 rounded-3xl bg-black py-3 pr-3 pl-5 font-sans text-base leading-6 font-bold text-white transition-[background-color,scale,opacity] duration-300 hover:bg-ink/85 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
     >
       {children}
       <span className="flex rounded-xl bg-white p-1 text-ink transition-transform duration-300 group-hover:translate-x-0.5">
@@ -163,10 +165,16 @@ export function SuccessCard({ titleId, children }: { titleId?: string; children?
  * The fields shared by the contact-page form and the enquiry pop-up:
  * name, location, email, phone, message and the consent checkbox.
  * `before` renders between the contact details and the message (the contact page's enquiry type).
+ * `pending` disables the submit button while sending; `error` shows above it.
  */
-export function EnquiryFields({ id, before }: { id: string; before?: ReactNode }) {
+export function EnquiryFields({ id, before, pending, error }: { id: string; before?: ReactNode; pending?: boolean; error?: string | null }) {
   return (
     <>
+      {/* Honeypot for bots: hidden from people and assistive tech; the API rejects it if filled. */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={`${id}-website`}>Leave this field empty</label>
+        <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field label="Name" id={`${id}-name`}>
           <input id={`${id}-name`} name="name" required autoComplete="name" placeholder="Your full name" className={clsx(input, "h-14")} />
@@ -193,8 +201,13 @@ export function EnquiryFields({ id, before }: { id: string; before?: ReactNode }
         />
       </Field>
       <Consent id={`${id}-consent`} />
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 font-sans text-sm leading-5 text-red-700">
+          {error}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SubmitButton>Send enquiry</SubmitButton>
+        <SubmitButton pending={pending}>{pending ? "Sending…" : "Send enquiry"}</SubmitButton>
         <p className="font-sans text-sm leading-5 text-black/55">We reply within one business day.</p>
       </div>
     </>

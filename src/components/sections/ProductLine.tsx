@@ -19,19 +19,21 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
       className="relative overflow-hidden bg-black text-white lg:sticky lg:top-0 lg:h-svh lg:max-h-[1080px] lg:min-h-[640px]"
     >
       <div data-product-media className="relative aspect-[4/3] will-change-transform sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
-        <Image
-          src={product.image.src}
-          alt={product.image.alt}
-          fill
-          sizes="100vw"
-          className="object-cover object-[var(--pos-m)] sm:object-[var(--pos)]"
-          style={
-            {
-              "--pos": product.image.position ?? "50% 50%",
-              "--pos-m": product.image.mobilePosition ?? product.image.position ?? "50% 50%",
-            } as CSSProperties
-          }
-        />
+        {product.image.src && (
+          <Image
+            src={product.image.src}
+            alt={product.image.alt}
+            fill
+            sizes="100vw"
+            className="object-cover object-[var(--pos-m)] sm:object-[var(--pos)]"
+            style={
+              {
+                "--pos": product.image.position ?? "50% 50%",
+                "--pos-m": product.image.mobilePosition ?? product.image.position ?? "50% 50%",
+              } as CSSProperties
+            }
+          />
+        )}
         {product.overlay && (
           <div
             data-product-overlay
@@ -66,7 +68,7 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
       >
         <div data-product-content className={clsx("flex max-w-[560px] flex-col items-start gap-6", right && "lg:items-end")}>
           <div className="flex flex-col gap-3">
-            {product.logo.chip ? (
+            {product.logo?.chip ? (
               <span className="w-fit rounded-md bg-white/92 px-3.5 py-2.5 md:self-auto">
                 <Image
                   src={product.logo.src}
@@ -76,7 +78,7 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
                   className="h-auto w-[220px] sm:w-[291px]"
                 />
               </span>
-            ) : (
+            ) : product.logo ? (
               <Image
                 src={product.logo.src}
                 alt={product.name}
@@ -85,21 +87,25 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
                 className="h-auto"
                 style={{ width: `min(${product.logo.width}px, 80vw)` }}
               />
-            )}
+            ) : null}
             <h3
               id={`${product.slug}-title`}
               className={clsx(
                 "font-display text-[clamp(2.25rem,1.6rem+1.6vw,3rem)] leading-[1.08] font-normal",
-                !product.showName && "sr-only",
+                product.logo && !product.showName && "sr-only",
               )}
             >
               {product.name}
             </h3>
           </div>
-          <p className="font-display text-xl leading-8 font-light sm:text-2xl">{product.description}</p>
-          <p className="font-sans text-sm leading-6 font-light tracking-[0.5px] text-white/75 sm:text-base">
-            {product.tags.join("  ·  ")}
-          </p>
+          {product.description && (
+            <p className="font-display text-xl leading-8 font-light sm:text-2xl">{product.description}</p>
+          )}
+          {product.tags.length > 0 && (
+            <p className="font-sans text-sm leading-6 font-light tracking-[0.5px] text-white/75 sm:text-base">
+              {product.tags.join("  ·  ")}
+            </p>
+          )}
           <Button href={product.href ?? "/products"}>Explore {product.name}</Button>
         </div>
       </div>

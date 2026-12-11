@@ -234,16 +234,23 @@ export function KeyPoint({ children }: { children: ReactNode }) {
 }
 
 /** 2×3 photo grid with captions; missing photos render as placeholders. */
-export function Gallery({ items, sizes = "(min-width: 1024px) 432px, (min-width: 640px) 50vw, 100vw" }: { items: readonly { caption: string; src?: string }[]; sizes?: string }) {
+export function Gallery({
+  items,
+  sizes = "(min-width: 1024px) 432px, (min-width: 640px) 50vw, 100vw",
+}: {
+  /** `alt` defaults to the caption; an empty caption prints nothing under the photo. */
+  items: readonly { caption: string; src?: string; alt?: string }[];
+  sizes?: string;
+}) {
   return (
     <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((it) => (
-        <li key={it.caption} data-reveal className="flex flex-col gap-3">
+      {items.map((it, i) => (
+        <li key={`${it.src ?? it.caption}-${i}`} data-reveal className="flex flex-col gap-3">
           {it.src ? (
             <MediaFrame parallax={false} className="group aspect-[432/320] bg-mist">
               <Image
                 src={it.src}
-                alt={it.caption}
+                alt={it.alt ?? it.caption}
                 fill
                 sizes={sizes}
                 className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105"
@@ -252,7 +259,7 @@ export function Gallery({ items, sizes = "(min-width: 1024px) 432px, (min-width:
           ) : (
             <Placeholder label="Photo to come" ratio="432/320" />
           )}
-          <p className="font-sans text-base leading-6 font-light text-black/70">{it.caption}</p>
+          {it.caption && <p className="font-sans text-base leading-6 font-light text-black/70">{it.caption}</p>}
         </li>
       ))}
     </ul>

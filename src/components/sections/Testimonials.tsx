@@ -1,9 +1,12 @@
 import { testimonials } from "@/lib/content";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
-import { TestimonialCard } from "@/components/ui/TestimonialCard";
+import { TestimonialCard, type Testimonial } from "@/components/ui/TestimonialCard";
 
-export function Testimonials() {
+/** `items` defaults to the built-in testimonials; an empty list hides the section. */
+export function Testimonials({ items = testimonials }: { items?: readonly Testimonial[] }) {
+  if (!items.length) return null;
+
   return (
     <section aria-labelledby="testimonials-title" className="bg-brand text-white">
       <Reveal className="container-x flex flex-col gap-12 py-16 md:py-20">
@@ -29,8 +32,8 @@ export function Testimonials() {
         </div>
 
         <ul className="grid gap-6 md:grid-cols-3 lg:gap-8">
-          {testimonials.map((t) => (
-            <li key={t.name} data-reveal>
+          {items.map((t, i) => (
+            <li key={`${t.name}-${i}`} data-reveal>
               <TestimonialCard t={t} />
             </li>
           ))}

@@ -1,11 +1,23 @@
 import type { NextConfig } from "next";
 
+// CMS images (banners, products, ...) are served from the API host's /storage folder.
+const apiHost = new URL(
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://dubhemerak.phitanydev.in/api/v1/",
+).hostname;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
+    remotePatterns: [
+      { protocol: "https", hostname: apiHost, pathname: "/storage/**" },
+      { protocol: "http", hostname: apiHost, pathname: "/storage/**" },
+      // YouTube thumbnails for CMS videos.
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+      { protocol: "https", hostname: "img.youtube.com", pathname: "/vi/**" },
+    ],
   },
   turbopack: {
     rules: {

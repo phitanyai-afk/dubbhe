@@ -1,4 +1,8 @@
-import { productLines } from "@/lib/content";
+import { getPageBanners } from "@/lib/banners";
+import { getProductLines } from "@/lib/product-lines";
+import { getCaseStudyCards } from "@/lib/case-studies";
+import { getIndustryItems } from "@/lib/sectors";
+import { getTestimonialCards } from "@/lib/testimonials";
 import { Hero } from "@/components/sections/Hero";
 import { Stats } from "@/components/sections/Stats";
 import { ProductLine } from "@/components/sections/ProductLine";
@@ -9,10 +13,18 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { Industries } from "@/components/sections/Industries";
 import { ContactCta } from "@/components/sections/ContactCta";
 
-export default function Home() {
+export default async function Home() {
+  const [[banner], productLines, caseStudies, industries, testimonials] = await Promise.all([
+    getPageBanners("home"),
+    getProductLines(),
+    getCaseStudyCards(3),
+    getIndustryItems(),
+    getTestimonialCards(3),
+  ]);
+
   return (
     <>
-      <Hero />
+      <Hero banner={banner} />
       <Stats />
       <div id="products">
         {productLines.map((line) => (
@@ -21,9 +33,9 @@ export default function Home() {
       </div>
       <BrandMarquee />
       <AboutLead />
-      <CaseStudies />
-      <Testimonials />
-      <Industries />
+      <CaseStudies items={caseStudies} />
+      <Testimonials items={testimonials} />
+      <Industries items={industries} />
       <ContactCta />
     </>
   );

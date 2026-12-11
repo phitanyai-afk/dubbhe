@@ -5,8 +5,21 @@ import Image from "next/image";
 import { hero } from "@/lib/content";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
+import type { PageBanner } from "@/lib/banners";
 
-export function Hero() {
+const fallback = {
+  heading: hero.title,
+  // Hand-tuned line breaks for the built-in headline.
+  lines: ["Water treatment", "engineered for 2040,", "operating in 2026."],
+  supporting: hero.supporting as string | null,
+  image: {
+    url: "/images/hero.webp",
+    alt: "Narwhal Steller treatment plant floating on calm Arctic water beside a narwhal",
+  },
+};
+
+/** Home hero. Uses the CMS banner when one is published, else the built-in content. */
+export function Hero({ banner }: { banner?: PageBanner | null }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -36,16 +49,26 @@ export function Hero() {
     { scope: root },
   );
 
-  // Split the headline into lines that mask-reveal on load (keeps text selectable / indexable).
-  const lines = ["Water treatment", "engineered for 2040,", "operating in 2026."];
+  const content = banner
+    ? {
+        heading: banner.heading,
+        // Editors can force breaks with newlines; otherwise the heading wraps naturally.
+        lines: banner.heading.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
+        supporting: banner.subheading,
+        image: banner.image,
+      }
+    : fallback;
+
+  // Each line mask-reveals on load (the sr-only copy keeps the text selectable / indexable).
+  const { lines } = content;
 
   return (
     <section ref={root} className="relative isolate flex min-h-svh overflow-hidden bg-[#04223f] text-white">
       <div className="absolute inset-0 -z-10">
         <div data-hero-media className="absolute inset-0 will-change-transform">
           <Image
-            src="/images/hero.webp"
-            alt="Narwhal Steller treatment plant floating on calm Arctic water beside a narwhal"
+            src={content.image.url}
+            alt={content.image.alt}
             fill
             preload
             sizes="100vw"
@@ -66,10 +89,10 @@ export function Hero() {
             {hero.eyebrow}
           </p>
           <h1 className="font-display text-[clamp(2.5rem,1.5rem+3.2vw,3.75rem)] leading-none font-medium tracking-[-0.5px]">
-            <span className="sr-only">{hero.title}</span>
+            <span className="sr-only">{content.heading}</span>
             <span aria-hidden>
-              {lines.map((line) => (
-                <span key={line} data-hero-line className="block overflow-hidden pb-[0.06em]">
+              {lines.map((line, i) => (
+                <span key={i} data-hero-line className="block overflow-hidden pb-[0.06em]">
                   <span className="block">{line}</span>
                 </span>
               ))}
@@ -80,12 +103,14 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="flex max-w-[345px] flex-col gap-6">
-          <span data-hero-rule className="h-px w-full bg-white" />
-          <p data-hero-fade className="font-display text-base leading-6 font-light tracking-[0.5px] sm:text-[17px]">
-            {hero.supporting}
-          </p>
-        </div>
+        {content.supporting && (
+          <div className="flex max-w-[345px] flex-col gap-6">
+            <span data-hero-rule className="h-px w-full bg-white" />
+            <p data-hero-fade className="font-display text-base leading-6 font-light tracking-[0.5px] sm:text-[17px]">
+              {content.supporting}
+            </p>
+          </div>
+        )}
       </div>
 
       <div

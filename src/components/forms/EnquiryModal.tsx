@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { enquirySubjects } from "@/lib/content";
 import { Button } from "@/components/ui/Button";
 import { EnquiryFields, FlipCard, Select, SuccessCard } from "@/components/forms/parts";
+import { enquiryFromForm, EnquiryError, submitEnquiry } from "@/lib/enquiries";
 
 /** Fired by the contact-page form so the same success card pops up there. */
 export const ENQUIRY_SENT_EVENT = "dm:enquiry-sent";
@@ -17,8 +18,8 @@ type View = "closed" | "form" | "success";
  * instead of navigating (its `href`, usually /contact, stays as the no-JS fallback);
  * a non-empty value preselects "Enquire about", e.g. `data-enquire="Tusker Gold"`.
  *
- * Design build: there is no form backend yet, so a valid submit flips the card to
- * the success face. Wire `onSubmit` to the API when the back end is ready.
+ * Submits to `POST /enquiries` (a product choice is sent as a product enquiry)
+ * and flips the card to the success face once the API accepts it.
  */
 export function EnquiryModal() {
   const id = useId();
@@ -26,11 +27,14 @@ export function EnquiryModal() {
   const formRef = useRef<HTMLFormElement>(null);
   const [view, setView] = useState<View>("closed");
   const [subject, setSubject] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const open = useCallback((next: Exclude<View, "closed">, preset = "") => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     formRef.current?.reset();
+    setError(null);
     setSubject((enquirySubjects as readonly string[]).includes(preset) ? preset : "");
     setView(next);
     if (!dialog.open) dialog.showModal();
@@ -66,9 +70,18 @@ export function EnquiryModal() {
     window.dispatchEvent(new CustomEvent(MODAL_EVENT, { detail: { open: false } }));
   }
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setView("success");
+    setPending(true);
+    setError(null);
+    try {
+      await submitEnquiry(enquiryFromForm(new FormData(e.currentTarget)));
+      setView("success");
+    } catch (err) {
+      setError(err instanceof EnquiryError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   const titleId = `${id}-title`;
@@ -97,7 +110,7 @@ export function EnquiryModal() {
                 <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </button>
-            <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-6">
+            <form ref={formRef} onSubmit={onSubmit} className="relative flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <p className="font-sans text-sm leading-6 font-semibold tracking-[1.5px] text-brand uppercase">Get in touch</p>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -115,7 +128,7 @@ export function EnquiryModal() {
                   />
                 </div>
               </div>
-              <EnquiryFields id={id} />
+              <EnquiryFields id={id} pending={pending} error={error} />
             </form>
           </div>
         }

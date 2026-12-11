@@ -140,7 +140,8 @@ export const stats: Stat[] = [
 export type Product = {
   slug: string;
   name: string;
-  logo: { src: string; width: number; height: number; chip?: boolean };
+  /** Without a logo the product name is shown as the heading. */
+  logo?: { src: string; width: number; height: number; chip?: boolean };
   showName?: boolean;
   description: string;
   tags: string[];
@@ -161,10 +162,10 @@ export type ProductLine = {
   products: Product[];
 };
 
-const shade =
+export const shade =
   "linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%), linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.6) 42%, rgba(0,0,0,0) 72%)";
 
-const richusLogo = { src: "/images/logo-dubhe-richus.png", width: 291, height: 28, chip: true };
+export const richusLogo ={ src: "/images/logo-dubhe-richus.png", width: 291, height: 28, chip: true };
 
 export const productLines: ProductLine[] = [
   {
