@@ -5,7 +5,8 @@ import clsx from "clsx";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { CaseStudyCard, type CaseStudyCardData } from "@/components/ui/CaseStudyCard";
 
-export type ListedCaseStudy = CaseStudyCardData & { category: string; products: readonly string[] };
+/** `category` drives the filter buttons; `products` adds an "Installed:" row when set. */
+export type ListedCaseStudy = CaseStudyCardData & { category?: string; products?: readonly string[] };
 
 /** Filterable case study grid for the listing page. */
 export function CaseStudyGrid({ items, filters }: { items: readonly ListedCaseStudy[]; filters: readonly string[] }) {
@@ -31,22 +32,24 @@ export function CaseStudyGrid({ items, filters }: { items: readonly ListedCaseSt
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div role="group" aria-label="Filter case studies" className="flex flex-wrap gap-2">
-          {["All", ...filters].map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={active === f}
-              onClick={() => setActive(f)}
-              className={clsx(
-                "rounded-3xl px-5 py-2.5 font-sans text-base leading-6 transition-colors duration-300",
-                active === f ? "bg-black font-medium text-white" : "border border-black/15 hover:border-black",
-              )}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+        {filters.length > 0 && (
+          <div role="group" aria-label="Filter case studies" className="flex flex-wrap gap-2">
+            {["All", ...filters].map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={active === f}
+                onClick={() => setActive(f)}
+                className={clsx(
+                  "rounded-3xl px-5 py-2.5 font-sans text-base leading-6 transition-colors duration-300",
+                  active === f ? "bg-black font-medium text-white" : "border border-black/15 hover:border-black",
+                )}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        )}
         <p aria-live="polite" className="font-sans text-sm leading-5 tracking-[1px] text-black/55">
           {shown.length} {shown.length === 1 ? "case study" : "case studies"}
         </p>
@@ -58,14 +61,16 @@ export function CaseStudyGrid({ items, filters }: { items: readonly ListedCaseSt
             {shown.map((cs) => (
               <li key={cs.href + cs.title} data-filter-item className="flex flex-col gap-4">
                 <CaseStudyCard cs={cs} />
-                <p className="flex flex-wrap items-center gap-2 font-sans text-sm leading-5">
-                  <span className="text-black/55">Installed:</span>
-                  {cs.products.map((p) => (
-                    <span key={p} className="rounded-2xl bg-brand/10 px-3 py-1 font-medium text-brand">
-                      {p}
-                    </span>
-                  ))}
-                </p>
+                {!!cs.products?.length && (
+                  <p className="flex flex-wrap items-center gap-2 font-sans text-sm leading-5">
+                    <span className="text-black/55">Installed:</span>
+                    {cs.products.map((p) => (
+                      <span key={p} className="rounded-2xl bg-brand/10 px-3 py-1 font-medium text-brand">
+                        {p}
+                      </span>
+                    ))}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
@@ -74,7 +79,8 @@ export function CaseStudyGrid({ items, filters }: { items: readonly ListedCaseSt
             data-filter-item
             className="bg-[#f4f5f7] px-8 py-12 text-center font-display text-2xl leading-8 font-light"
           >
-            No {active.toLowerCase()} case studies yet — they&apos;re being documented now.
+            {active === "All" ? "No case studies yet" : `No ${active.toLowerCase()} case studies yet`} — they&apos;re
+            being documented now.
           </p>
         )}
       </div>

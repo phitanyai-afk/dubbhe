@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { caseStudies } from "@/lib/content";
+import { getCaseStudyListing } from "@/lib/case-studies";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { CaseStudyGrid } from "@/components/inner/CaseStudyGrid";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { Button } from "@/components/ui/Button";
-import { toCard } from "@/components/ui/CaseStudyCard";
 import { Reveal } from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
@@ -14,9 +13,9 @@ export const metadata: Metadata = {
     "Real Dubhe installs at hospitals, hotels and small businesses — each structured as problem, proposed solution, installation and measured outcome.",
 };
 
-const items = caseStudies.map((cs) => ({ ...toCard(cs), category: cs.category, products: cs.products }));
+export default async function CaseStudiesPage() {
+  const { items, filters } = await getCaseStudyListing();
 
-export default function CaseStudiesPage() {
   return (
     <>
       <PageHero
@@ -30,7 +29,7 @@ export default function CaseStudiesPage() {
       <section aria-label="All case studies" className="bg-white">
         <Reveal className="container-x flex flex-col gap-8 pt-16 pb-16 md:pt-20 md:pb-24 lg:pb-[120px]">
           <div data-reveal>
-            <CaseStudyGrid items={items} filters={["Hospitals", "Hotels", "Small businesses", "Institutions"]} />
+            <CaseStudyGrid items={items} filters={filters} />
           </div>
           <div
             data-reveal

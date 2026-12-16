@@ -14,7 +14,7 @@ type PageHeroProps = {
   compact?: boolean;
   crumbs: Crumb[];
   title: string;
-  description: string;
+  description?: string;
 };
 
 /** Inner-page banner: photo, navy gradient, breadcrumb, h1 and a supporting line. */
@@ -102,9 +102,11 @@ export function PageHero({ image, compact, crumbs, title, description }: PageHer
             ))}
           </span>
         </h1>
-        <p data-hero-fade className="max-w-[560px] font-display text-base leading-[26px] font-light tracking-[0.5px] sm:text-lg">
-          {description}
-        </p>
+        {description && (
+          <p data-hero-fade className="max-w-[560px] font-display text-base leading-[26px] font-light tracking-[0.5px] sm:text-lg">
+            {description}
+          </p>
+        )}
       </div>
     </section>
   );

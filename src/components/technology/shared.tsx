@@ -7,14 +7,26 @@ import { sectionY } from "@/components/inner/blocks";
 export type CycleStep = { step: string; value: string; title: string; body: string };
 
 /** Dark four-card "how it works" band. */
-export function CycleBand({ id, title, description, steps }: { id: string; title: [string, string]; description: string; steps: CycleStep[] }) {
+export function CycleBand({
+  id,
+  eyebrow = "How it works",
+  title,
+  description,
+  steps,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: [string, string];
+  description?: string;
+  steps: CycleStep[];
+}) {
   return (
     <section aria-labelledby={id} className="bg-[#080e16] text-white">
       <Reveal className={`container-x flex flex-col gap-12 ${sectionY}`}>
-        <SectionHeading id={id} eyebrow="How it works" title={title} description={description} tone="dark" width={760} />
+        <SectionHeading id={id} eyebrow={eyebrow} title={title} description={description} tone="dark" width={760} />
         <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {steps.map((c) => (
-            <li key={c.step} data-reveal className="flex flex-col gap-3 border border-white/12 bg-white/4 p-8 transition-colors duration-500 hover:border-brand/60 hover:bg-white/6">
+          {steps.map((c, i) => (
+            <li key={`${c.step}-${i}`} data-reveal className="flex flex-col gap-3 border border-white/12 bg-white/4 p-8 transition-colors duration-500 hover:border-brand/60 hover:bg-white/6">
               <Eyebrow>{c.step}</Eyebrow>
               <CountUp value={c.value} className="font-display text-[64px] leading-[72px] font-thin" />
               <span aria-hidden data-line className="h-px w-full bg-white/15" />

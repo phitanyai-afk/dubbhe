@@ -53,22 +53,3 @@ export function CaseStudyCard({ cs, sizes = "(min-width: 1024px) 432px, (min-wid
     </Link>
   );
 }
-
-type RawCaseStudy = {
-  kicker: string;
-  title: string;
-  href: string;
-  icon: string;
-  metric: string;
-  metricLabel: readonly [string, string];
-  image: { src: string; alt: string };
-};
-
-/** Adapts an entry from `content.caseStudies` to the card shape. */
-export const toCard = (cs: RawCaseStudy): CaseStudyCardData => ({
-  kicker: cs.kicker,
-  title: cs.title,
-  href: cs.href,
-  image: cs.image,
-  metric: { icon: cs.icon, value: cs.metric, label: cs.metricLabel },
-});

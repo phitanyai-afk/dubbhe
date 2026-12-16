@@ -273,42 +273,6 @@ export const about = {
   image: { src: "/images/pages/about-lead.webp", alt: "A water drop shaped around the number 30, resting on a calm mountain lake" },
 } as const;
 
-export const caseStudies = [
-  {
-    kicker: "Hospital · Ernakulam",
-    category: "Hospitals",
-    href: "/case-studies",
-    products: ["Tusker Gold"],
-    title: "Cutting effluent non-compliance to zero",
-    icon: "/images/icons/icon-trending-down.svg",
-    metric: "98%",
-    metricLabel: ["Reduction in", "treatment failures"],
-    image: { src: "/images/case-1.webp", alt: "Lab technician sampling treated water from a stainless steel tap" },
-  },
-  {
-    kicker: "Hotel · Kochi",
-    category: "Hotels",
-    href: "/case-studies/hotel-kochi",
-    products: ["Tusker Gold", "Standard"],
-    title: "Low-odour sewage handling in a live property",
-    icon: "/images/icons/icon-calendar.svg",
-    metric: "14",
-    metricLabel: ["Days for install to", "full operation"],
-    image: { src: "/images/case-2.webp", alt: "Stainless steel piping in a hotel plant room" },
-  },
-  {
-    kicker: "Small business · Keralam",
-    category: "Small businesses",
-    href: "/case-studies",
-    products: ["Standard"],
-    title: "Switching to domestic water with no added chemicals",
-    icon: "/images/icons/icon-rupee.svg",
-    metric: "₹0",
-    metricLabel: ["Ongoing chemical", "cost"],
-    image: { src: "/images/case-3.webp", alt: "Young man drinking a glass of water in a kitchen" },
-  },
-] as const;
-
 export const testimonials = [
   {
     quote: "“Installation was clean, the team was responsive, and the system has needed almost no maintenance.”",

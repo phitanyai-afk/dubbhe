@@ -30,14 +30,19 @@ async function fetchProducts(): Promise<ApiProduct[]> {
   return [...data].sort((a, b) => a.sort_order - b.sort_order);
 }
 
-/** Slugs of every published product; [] when none or the API is unreachable. */
-export async function getProductSlugs(): Promise<string[]> {
+/** Every published product in display order; [] when none or the API is unreachable. */
+export async function getPublishedProducts(): Promise<ApiProduct[]> {
   try {
-    return (await fetchProducts()).map((p) => p.slug);
+    return await fetchProducts();
   } catch (err) {
     console.error("Failed to load products", err);
     return [];
   }
+}
+
+/** Slugs of every published product; [] when none or the API is unreachable. */
+export async function getProductSlugs(): Promise<string[]> {
+  return (await getPublishedProducts()).map((p) => p.slug);
 }
 
 const localBySlug = new Map(productLines.flatMap((l) => l.products).map((p) => [p.slug, p]));
