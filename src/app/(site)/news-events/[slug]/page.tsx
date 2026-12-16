@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { news } from "@/lib/media";
-import { Article } from "@/components/media/Article";
+import { PostPage, postMetadata, postStaticParams } from "@/components/media/PostPage";
 
 export function generateStaticParams() {
-  return news.map((p) => ({ slug: p.slug }));
+  return postStaticParams("news");
 }
 
 export async function generateMetadata({ params }: PageProps<"/news-events/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const post = news.find((p) => p.slug === slug);
-  return post ? { title: post.title, description: post.excerpt } : {};
+  return postMetadata("news", (await params).slug);
 }
 
-export default async function PostPage({ params }: PageProps<"/news-events/[slug]">) {
-  const { slug } = await params;
-  const post = news.find((p) => p.slug === slug);
-  if (!post) notFound();
-  const related = news.filter((p) => p.slug !== slug).slice(0, 3);
-  return <Article post={post} section={{ label: "News & events", href: "/news-events" }} base="/news-events" related={related} />;
+export default async function Page({ params }: PageProps<"/news-events/[slug]">) {
+  return <PostPage kind="news" slug={(await params).slug} />;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCaseStudyListing } from "@/lib/case-studies";
+import { getTestimonialCards } from "@/lib/testimonials";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { CaseStudyGrid } from "@/components/inner/CaseStudyGrid";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CaseStudiesPage() {
-  const { items, filters } = await getCaseStudyListing();
+  const [{ items, filters }, testimonials] = await Promise.all([getCaseStudyListing(), getTestimonialCards(3)]);
 
   return (
     <>
@@ -45,7 +46,7 @@ export default async function CaseStudiesPage() {
         </Reveal>
       </section>
 
-      <Testimonials />
+      <Testimonials items={testimonials} />
 
       <CtaBanner />
     </>

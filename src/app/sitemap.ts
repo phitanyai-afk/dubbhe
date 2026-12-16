@@ -2,15 +2,17 @@ import type { MetadataRoute } from "next";
 import { getProductSlugs } from "@/lib/product-lines";
 import { getCaseStudySlugs } from "@/lib/case-studies";
 import { getTechnologySlugs } from "@/lib/technologies";
-import { blog, news } from "@/lib/media";
+import { getPosts } from "@/lib/posts";
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dubhemerak.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [productSlugs, caseStudySlugs, technologySlugs] = await Promise.all([
+  const [productSlugs, caseStudySlugs, technologySlugs, news, blog] = await Promise.all([
     getProductSlugs(),
     getCaseStudySlugs(),
     getTechnologySlugs(),
+    getPosts("news"),
+    getPosts("blog"),
   ]);
   const pages = [
     "",

@@ -37,8 +37,8 @@ const toCard = ({ quote, author }: ApiTestimonial): Testimonial => ({
   photo: author.photo?.url,
 });
 
-/** First `limit` published testimonials as cards; [] when none or the API is unreachable. */
-export async function getTestimonialCards(limit: number): Promise<Testimonial[]> {
+/** Published testimonials as cards (the first `limit`, or all); [] when none or the API is unreachable. */
+export async function getTestimonialCards(limit?: number): Promise<Testimonial[]> {
   try {
     return (await fetchTestimonials()).slice(0, limit).map(toCard);
   } catch (err) {

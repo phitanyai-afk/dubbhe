@@ -11,7 +11,7 @@ import { MediaFrame } from "@/components/motion/MediaFrame";
 
 const PAGE = 6;
 
-/** Filter chips, a featured story and a card grid with "Load more" (no pagination). */
+/** Filter chips (when there are `filters`), a featured story and a card grid with "Load more" (no pagination). */
 export function PostListing({ posts, base, filters, noun }: { posts: Post[]; base: string; filters: string[]; noun: [string, string] }) {
   const [filter, setFilter] = useState("All");
   const [count, setCount] = useState(PAGE);
@@ -34,7 +34,7 @@ export function PostListing({ posts, base, filters, noun }: { posts: Post[]; bas
     <>
       <section aria-label="Filters" className="bg-white">
         <div className="container-x flex flex-col gap-4 pt-10 pb-8 sm:flex-row sm:items-center sm:justify-between md:pt-14">
-          <div role="group" aria-label={`Filter ${noun[1]}`} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={`Filter ${noun[1]}`} className={clsx("flex flex-wrap gap-2", !filters.length && "hidden")}>
             {["All", ...filters].map((f) => (
               <button
                 key={f}
@@ -63,20 +63,22 @@ export function PostListing({ posts, base, filters, noun }: { posts: Post[]; bas
         <div className="container-x flex flex-col gap-8 pb-16 md:pb-24 lg:pb-[120px]">
           {featured && (
             <Link href={`${base}/${featured.slug}`} className="group grid bg-mist lg:grid-cols-[800fr_560fr]">
-              <MediaFrame parallax={false} className="aspect-[800/460]">
-                <Image
-                  src={featured.image.src}
-                  alt={featured.image.alt}
-                  fill
-                  sizes="(min-width: 1024px) 800px, 100vw"
-                  className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105"
-                  style={{ objectPosition: featured.image.position ?? "50% 50%" }}
-                />
+              <MediaFrame parallax={false} className="aspect-[800/460] bg-[#e3e8ee]">
+                {featured.image && (
+                  <Image
+                    src={featured.image.src}
+                    alt={featured.image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 800px, 100vw"
+                    className="object-cover transition-transform duration-[1.2s] ease-out-expo group-hover:scale-105"
+                    style={{ objectPosition: featured.image.position ?? "50% 50%" }}
+                  />
+                )}
               </MediaFrame>
               <div className="flex flex-col justify-center gap-4 p-7 sm:p-12">
-                <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">Featured · {featured.category}</p>
+                <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">{featured.category ? `Featured · ${featured.category}` : "Featured"}</p>
                 <h2 className="font-display text-[clamp(1.75rem,1.3rem+1.2vw,2.25rem)] leading-[1.25] font-normal">{featured.title}</h2>
-                <p className="font-sans text-base leading-7 font-light md:text-lg">{featured.excerpt}</p>
+                {featured.excerpt && <p className="font-sans text-base leading-7 font-light md:text-lg">{featured.excerpt}</p>}
                 <p className="font-sans text-sm leading-5 text-black/55">
                   {featured.event ? `${featured.event.when} · ${featured.event.venue}` : `${formatDate(featured.date)}${featured.readTime ? ` · ${featured.readTime}` : ""}`}
                 </p>
@@ -114,9 +116,11 @@ export function PostListing({ posts, base, filters, noun }: { posts: Post[]; bas
           {filtered.length === 0 && (
             <div className="flex flex-col items-start gap-4 py-10">
               <p className="font-display text-2xl">Nothing here yet.</p>
-              <button type="button" onClick={() => setFilter("All")} className="font-sans text-base font-bold underline underline-offset-4">
-                See all {noun[1]}
-              </button>
+              {filter !== "All" && (
+                <button type="button" onClick={() => setFilter("All")} className="font-sans text-base font-bold underline underline-offset-4">
+                  See all {noun[1]}
+                </button>
+              )}
             </div>
           )}
         </div>

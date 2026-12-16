@@ -4,6 +4,7 @@ import { getSiteSettings } from "@/lib/settings";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { PostCard } from "@/components/media/PostCard";
+import { RichText } from "@/components/ui/RichText";
 import { SocialIcon } from "@/components/ui/SocialLinks";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -25,13 +26,16 @@ function shareLinks(url: string, title: string) {
 export async function Article({ post, section, base, related }: { post: Post; section: { label: string; href: string }; base: string; related: Post[] }) {
   const { socials } = await getSiteSettings();
   const url = `${site}${base}/${post.slug}`;
-  const meta = post.event ? `${post.category}  ·  ${post.event.when}  ·  ${post.event.city}` : `${post.category}  ·  ${formatDate(post.date)}${post.readTime ? `  ·  ${post.readTime}` : ""}`;
-  const toc = post.body.filter((b) => b.heading);
+  const meta = (post.event ? [post.category, post.event.when, post.event.city] : [post.category, formatDate(post.date), post.readTime])
+    .filter(Boolean)
+    .join("  ·  ");
+  const body = post.body ?? [];
+  const toc = body.filter((b) => b.heading);
 
   return (
     <>
       <PageHero
-        image={{ src: post.image.src, alt: "", position: post.image.position }}
+        image={post.image && { src: post.image.src, alt: "", position: post.image.position }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Media" }, { label: section.label, href: section.href }, { label: post.title }]}
         title={post.title}
         description={meta}
@@ -49,12 +53,15 @@ export async function Article({ post, section, base, related }: { post: Post; se
                 </p>
               </div>
             )}
-            <p data-reveal className="font-display text-[clamp(1.375rem,1.1rem+0.8vw,1.625rem)] leading-[1.45] font-light">
-              {post.lead}
-            </p>
-            {post.body.map((b, i) => (
+            {post.lead && (
+              <p data-reveal className="font-display text-[clamp(1.375rem,1.1rem+0.8vw,1.625rem)] leading-[1.45] font-light">
+                {post.lead}
+              </p>
+            )}
+            {post.html && <RichText html={post.html} className="gap-5 text-black/80 md:leading-[30px] [&_blockquote]:border-l-[3px] [&_blockquote]:border-brand [&_blockquote]:pl-7" />}
+            {body.map((b, i) => (
               <div key={i} className="flex flex-col gap-5">
-                {i === 1 && (
+                {i === 1 && post.figure && (
                   <figure data-reveal className="flex flex-col gap-2.5 py-2">
                     <div className="relative aspect-[760/440] overflow-hidden bg-mist">
                       <Image src={post.figure.src} alt="" fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover" />
@@ -113,7 +120,7 @@ export async function Article({ post, section, base, related }: { post: Post; se
                 <nav data-reveal aria-label="In this article" className="flex flex-col gap-3 bg-mist p-8">
                   <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">In this article</p>
                   <ol className="flex flex-col gap-2.5">
-                    {post.body.map((b, i) =>
+                    {body.map((b, i) =>
                       b.heading ? (
                         <li key={i}>
                           <a href={`#s-${i}`} className="font-display text-lg leading-[26px] hover:text-brand">
@@ -152,18 +159,20 @@ export async function Article({ post, section, base, related }: { post: Post; se
         </Reveal>
       </section>
 
-      <section aria-labelledby="related-title" className="bg-mist">
-        <Reveal className="container-x flex flex-col gap-12 py-16 md:py-24 lg:py-[120px]">
-          <SectionHeading id="related-title" eyebrow={post.readTime ? "Keep reading" : "More from Dubhe"} title={post.readTime ? ["Related", "articles."] : ["Related", "stories."]} />
-          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((p) => (
-              <li key={p.slug} data-reveal>
-                <PostCard post={p} href={`${base}/${p.slug}`} />
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </section>
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="bg-mist">
+          <Reveal className="container-x flex flex-col gap-12 py-16 md:py-24 lg:py-[120px]">
+            <SectionHeading id="related-title" eyebrow={post.readTime ? "Keep reading" : "More from Dubhe"} title={post.readTime ? ["Related", "articles."] : ["Related", "stories."]} />
+            <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((p) => (
+                <li key={p.slug} data-reveal>
+                  <PostCard post={p} href={`${base}/${p.slug}`} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+      )}
 
       <CtaBanner />
     </>

@@ -273,33 +273,6 @@ export const about = {
   image: { src: "/images/pages/about-lead.webp", alt: "A water drop shaped around the number 30, resting on a calm mountain lake" },
 } as const;
 
-export const testimonials = [
-  {
-    quote: "“Installation was clean, the team was responsive, and the system has needed almost no maintenance.”",
-    name: "Mrinalini Nair",
-    role: "CEO of Toyota Kochi®",
-    rating: 4,
-    logo: { src: "/images/brands/toyota-card.svg", width: 97, height: 48, alt: "Toyota" },
-    photo: "/images/testimonial-mrinalini.webp",
-  },
-  {
-    quote: "“Their ability to listen, challenge assumptions, and translate ideas into a clean water treatment system.”",
-    name: "Raghav Nandan",
-    role: "Operations Manager of Suzuki Kerala®",
-    rating: 4,
-    logo: { src: "/images/brands/suzuki.svg", width: 82, height: 16, alt: "Suzuki" },
-    photo: "/images/testimonial-raghav.webp",
-  },
-  {
-    quote: "“We switched from a chemical-heavy system and haven't looked back. Simple to operate, quiet, reliable.”",
-    name: "Rohan Mathew",
-    role: "Manager of Yamaha Kochi®",
-    rating: 5,
-    logo: { src: "/images/brands/yamaha.svg", width: 73, height: 16, alt: "Yamaha" },
-    photo: "/images/testimonial-rohan.webp",
-  },
-] as const;
-
 export const industries = [
   {
     title: "Hospitals",

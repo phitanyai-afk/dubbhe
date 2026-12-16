@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { testimonials } from "@/lib/content";
+import { getTestimonialCards } from "@/lib/testimonials";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { TestimonialCard } from "@/components/ui/TestimonialCard";
 import { Reveal } from "@/components/motion/Reveal";
@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 /** No banner: a title block on brand blue, then every testimonial card in a grid that runs down the page. */
-export default function TestimonialsPage() {
+export default async function TestimonialsPage() {
+  const testimonials = await getTestimonialCards();
+
   return (
     <>
       <section aria-labelledby="testimonials-title" className="bg-brand text-white">
@@ -32,13 +34,15 @@ export default function TestimonialsPage() {
             </p>
           </div>
 
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {testimonials.map((t) => (
-              <li key={t.name} data-reveal>
-                <TestimonialCard t={t} />
-              </li>
-            ))}
-          </ul>
+          {testimonials.length > 0 && (
+            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {testimonials.map((t, i) => (
+                <li key={`${t.name}-${i}`} data-reveal>
+                  <TestimonialCard t={t} />
+                </li>
+              ))}
+            </ul>
+          )}
         </Reveal>
       </section>
 

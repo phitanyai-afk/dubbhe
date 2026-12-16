@@ -1,10 +1,9 @@
-import { testimonials } from "@/lib/content";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { TestimonialCard, type Testimonial } from "@/components/ui/TestimonialCard";
 
-/** `items` defaults to the built-in testimonials; an empty list hides the section. */
-export function Testimonials({ items = testimonials }: { items?: readonly Testimonial[] }) {
+/** Testimonials band (e.g. from `getTestimonialCards(3)`); an empty list hides the section. */
+export function Testimonials({ items }: { items: readonly Testimonial[] }) {
   if (!items.length) return null;
 
   return (

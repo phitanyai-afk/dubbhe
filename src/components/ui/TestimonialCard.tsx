@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-/** Local entries (`content.testimonials`) and CMS testimonials both fit this; CMS ones have no logo or rating. */
+/** A testimonial card; `logo` and `rating` are optional (CMS testimonials have neither). */
 export type Testimonial = {
   quote: string;
   name: string;
