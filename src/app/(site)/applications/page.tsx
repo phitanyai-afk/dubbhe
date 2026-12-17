@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getPage, pageMetadata } from "@/lib/pages";
+import { JsonLd } from "@/components/seo/JsonLd";
 import clsx from "clsx";
 import { getApplicationItems } from "@/lib/applications";
 import { getIndustryItems } from "@/lib/sectors";
@@ -11,11 +13,17 @@ import { Eyebrow } from "@/components/ui/SectionHeading";
 import { RichText } from "@/components/ui/RichText";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
+/** Used when the CMS page has no SEO (or the API is unreachable). */
+const fallbackMeta = {
+  path: "/applications",
   title: "Applications",
   description:
     "Water and wastewater treatment for hospitals, hotels, small businesses and institutions — and the Dubhe systems typically installed for each.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("applications"), fallbackMeta);
+}
 
 const counts = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
 
@@ -27,11 +35,13 @@ function countTitle(n: number): [string, string] {
 }
 
 export default async function ApplicationsPage() {
+  const page = await getPage("applications");
   const [applications, sectors] = await Promise.all([getApplicationItems(), getIndustryItems()]);
   const [titleA, titleB] = countTitle(applications.length);
 
   return (
     <>
+      <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         image={{ src: "/images/pages/applications-banner.webp", alt: "", position: "55% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Applications" }]}

@@ -62,45 +62,13 @@ export type NavItem = {
   footer?: NavChild;
 };
 
+/** Primary navigation. Use `getNavLinks()` to get it with the API-driven dropdowns. */
 export const navLinks: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  {
-    label: "Technology",
-    href: "/technology",
-    groups: [
-      {
-        items: [
-          { label: "Wastewater treatment", href: "/technology/wastewater-treatment", description: "Aerobic, anaerobic and physical treatment — automated." },
-          { label: "Domestic water treatment", href: "/technology/domestic-water-treatment", description: "Gravity-powered filtration. No electricity needed." },
-        ],
-      },
-    ],
-    footer: { label: "Technology overview", href: "/technology" },
-  },
-  {
-    label: "Products",
-    href: "/products",
-    groups: [
-      {
-        label: "Dubhe Merak · Wastewater",
-        items: [
-          { label: "Bayaweaver", href: "/products/bayaweaver", description: "Fully automatic AI water treatment." },
-          { label: "Tusker Gold", href: "/products/tusker-gold", description: "Compact MBR sewage treatment plant." },
-          { label: "Narwhal Steller", href: "/products/narwhal-steller", description: "High-performance effluent treatment." },
-        ],
-      },
-      {
-        label: "Dubhe Richus · Domestic water",
-        items: [
-          { label: "Medium", href: "/products/medium", description: "1,250 L/day · single-storey homes." },
-          { label: "Standard", href: "/products/standard", description: "2,500 L/day · double-storey homes." },
-          { label: "Commercial", href: "/products/commercial", description: "Customised for larger sites." },
-        ],
-      },
-    ],
-    footer: { label: "View all products", href: "/products" },
-  },
+  // Dropdowns filled from the technologies and products APIs (see `lib/nav.ts`).
+  { label: "Technology", href: "/technology", footer: { label: "Technology overview", href: "/technology" } },
+  { label: "Products", href: "/products", footer: { label: "View all products", href: "/products" } },
   { label: "Applications", href: "/applications" },
   {
     label: "Media",
@@ -127,7 +95,7 @@ export const hero = {
 } as const;
 
 export type Stat =
-  | { icon: string; label: string; value: number; from: number; suffix: string }
+  | { icon: string; label: string; value: number; from: number; suffix: string; prefix?: string }
   | { icon: string; label: string; text: string; note?: string };
 
 export const stats: Stat[] = [

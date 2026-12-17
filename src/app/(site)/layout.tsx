@@ -1,10 +1,13 @@
+import { getNavLinks } from "@/lib/nav";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieConsent } from "@/components/layout/CookieConsent";
 import { EnquiryModal } from "@/components/forms/EnquiryModal";
 
 /** Shared chrome for every page: skip link, navbar and footer. */
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const links = await getNavLinks();
+
   return (
     <>
       <a
@@ -13,7 +16,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar links={links} />
       <main id="main">{children}</main>
       <Footer />
       <CookieConsent />

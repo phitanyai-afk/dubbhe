@@ -3,11 +3,12 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 import { EmailLink, AddressText } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/privacy", {
   title: "Privacy Policy",
   description: "How Dubhe Merak Private Limited collects, uses, shares and protects personal data submitted through this website.",
-};
+});
 
 // Draft for legal review. Bracketed company details are placeholders until DMPL supplies them.
 const sections: LegalSection[] = [

@@ -5,15 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { navLinks, type NavItem } from "@/lib/content";
+import type { NavItem } from "@/lib/content";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 
 /**
  * Transparent over the hero, turns into a frosted bar once the page
  * scrolls, hides while scrolling down and returns on scroll up.
+ * `links` comes from `getNavLinks()` on the server.
  */
-export function Navbar() {
+export function Navbar({ links }: { links: NavItem[] }) {
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -91,7 +92,7 @@ export function Navbar() {
         </Link>
 
         <ul className="hidden items-center gap-1 xl:flex 2xl:gap-[15px]" onKeyDown={(e) => e.key === "Escape" && setMenu(null)}>
-          {navLinks.map((link) => {
+          {links.map((link) => {
             const active = itemActive(link);
             const pill = clsx(
               "flex items-center gap-1 rounded-2xl px-4 py-2 font-display text-sm leading-4 tracking-[0.5px] text-white transition-colors duration-300",
@@ -148,7 +149,7 @@ export function Navbar() {
                                 className={clsx("block rounded-[10px] px-3 py-2.5 transition-colors hover:bg-mist", isActive(c.href) && "bg-mist")}
                               >
                                 <span className="block font-display text-base leading-6">{c.label}</span>
-                                {c.description && <span className="block font-sans text-[13px] leading-[18px] font-light text-black/55">{c.description}</span>}
+                                {c.description && <span className="line-clamp-2 font-sans text-[13px] leading-[18px] font-light text-black/55">{c.description}</span>}
                               </Link>
                             </li>
                           ))}
@@ -205,7 +206,7 @@ export function Navbar() {
         className="h-[calc(100svh-76px)] overflow-y-auto px-5 pt-6 pb-10 sm:px-8 xl:hidden"
       >
         <ul className="flex flex-col">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <li key={link.label} data-menu-item className="border-b border-white/15">
               <Link
                 href={link.href}

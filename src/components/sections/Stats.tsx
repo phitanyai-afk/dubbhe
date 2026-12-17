@@ -2,12 +2,13 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { stats } from "@/lib/content";
+import { stats as builtIn, type Stat } from "@/lib/content";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-export function Stats() {
+/** Key-figures row; `items` defaults to the built-in figures. */
+export function Stats({ items = builtIn }: { items?: readonly Stat[] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -23,15 +24,16 @@ export function Stats() {
           const to = Number(el.dataset.count);
           const from = Number(el.dataset.from ?? 0);
           const suffix = el.dataset.suffix ?? "";
+          const prefix = el.dataset.prefix ?? "";
           const state = { v: from };
-          el.textContent = `${fmt(from)}${suffix}`;
+          el.textContent = `${prefix}${fmt(from)}${suffix}`;
           gsap.to(state, {
             v: to,
             duration: 2.2,
             ease: "power3.out",
             scrollTrigger: trigger,
             onUpdate: () => {
-              el.textContent = `${fmt(Math.round(state.v))}${suffix}`;
+              el.textContent = `${prefix}${fmt(Math.round(state.v))}${suffix}`;
             },
           });
         });
@@ -43,15 +45,16 @@ export function Stats() {
   return (
     <section ref={root} aria-label="Key facts" className="bg-white">
       <ul className="container-x grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:py-20 lg:grid-cols-4 lg:gap-x-8">
-        {stats.map((s) => (
-          <li key={s.label} data-stat className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-center">
+        {items.map((s, i) => (
+          <li key={`${s.label}-${i}`} data-stat className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-center">
             <Image data-stat-icon src={s.icon} alt="" width={40} height={40} className="size-9 sm:size-10" />
             <div className="flex flex-col gap-1 whitespace-nowrap text-black sm:gap-2">
               <p className="font-display text-[clamp(2.25rem,1.4rem+1.6vw,3rem)] leading-[1.08] font-thin">
                 {"text" in s ? (
                   s.text
                 ) : (
-                  <span data-count={s.value} data-from={s.from} data-suffix={s.suffix}>
+                  <span data-count={s.value} data-from={s.from} data-suffix={s.suffix} data-prefix={s.prefix}>
+                    {s.prefix}
                     {fmt(s.value)}
                     {s.suffix}
                   </span>

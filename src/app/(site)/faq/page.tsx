@@ -3,11 +3,13 @@ import { getFaqs } from "@/lib/faq";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { Reveal } from "@/components/motion/Reveal";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/faq", {
   title: "FAQ",
   description: "Answers to common questions about Dubhe Richus domestic water systems, Dubhe Merak wastewater plants, installation and service.",
-};
+});
 
 export default async function FaqPage() {
   const faqs = await getFaqs();
@@ -27,13 +29,7 @@ export default async function FaqPage() {
 
   return (
     <>
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          // Escape "<" so the JSON can't close the script tag.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
-      )}
+      <JsonLd data={jsonLd} />
 
       <PageHero
         compact

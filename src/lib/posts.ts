@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { api, ApiError } from "@/lib/api";
 import type { Post } from "@/lib/media";
+import type { ApiSeo } from "@/lib/seo";
 
 /** `GET /news` or `GET /blog` item (the API's `Post` schema, see /docs). */
 export type ApiPost = {
@@ -17,14 +18,7 @@ export type ApiPost = {
 export type ApiPostDetail = ApiPost & {
   /** Sanitised HTML. */
   content: string | null;
-  seo?: {
-    title: string;
-    description: string | null;
-    keywords: string | null;
-    robots: string;
-    open_graph: { title: string; description: string | null; image: string | null };
-    json_ld: Record<string, unknown> | null;
-  } | null;
+  seo?: ApiSeo | null;
   updated_at?: string | null;
 };
 

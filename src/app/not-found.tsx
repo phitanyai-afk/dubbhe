@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getNavLinks } from "@/lib/nav";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/Button";
@@ -18,10 +19,12 @@ const popular = [
 ];
 
 /** Branded 404 with the site chrome, a way home and the main routes. */
-export default function NotFound() {
+export default async function NotFound() {
+  const links = await getNavLinks();
+
   return (
     <>
-      <Navbar />
+      <Navbar links={links} />
       <main id="main" className="relative isolate overflow-hidden bg-[#04223f] text-white">
         <div
           aria-hidden

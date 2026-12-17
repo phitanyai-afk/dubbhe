@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPost, getPosts, type PostKind } from "@/lib/posts";
 import { Article } from "@/components/media/Article";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { seoMetadata } from "@/lib/seo";
 
 const SECTIONS: Record<PostKind, { label: string; href: string }> = {
   news: { label: "News & events", href: "/news-events" },
@@ -24,23 +26,14 @@ export async function postMetadata(kind: PostKind, slug: string): Promise<Metada
   if (!found) return {};
 
   const { post, seo } = found;
-  const description = seo?.description ?? (post.excerpt || undefined);
-  const image = seo?.open_graph.image ?? post.image?.src;
-  // The API falls back to the post title; only a custom SEO title replaces the layout's suffix.
-  const custom = seo?.title && seo.title !== post.title;
-
-  return {
-    title: custom ? { absolute: seo.title } : post.title,
-    description,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.robots,
-    openGraph: {
-      type: "article",
-      title: seo?.open_graph.title ?? post.title,
-      description: seo?.open_graph.description ?? description,
-      images: image ? [image] : undefined,
-    },
-  };
+  return seoMetadata(seo, {
+    path: `${SECTIONS[kind].href}/${slug}`,
+    contentTitle: post.title,
+    title: post.title,
+    description: post.excerpt || undefined,
+    image: post.image?.src,
+    type: "article",
+  });
 }
 
 /** News story or blog article page: the post, its JSON-LD and the three latest other posts. */
@@ -54,13 +47,7 @@ export async function PostPage({ kind, slug }: { kind: PostKind; slug: string })
 
   return (
     <>
-      {found.seo?.json_ld && (
-        <script
-          type="application/ld+json"
-          // Escape "<" so the JSON can't close the script tag.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(found.seo.json_ld).replace(/</g, "\\u003c") }}
-        />
-      )}
+      <JsonLd data={found.seo?.json_ld} />
       <Article post={found.post} section={section} base={section.href} related={related} />
     </>
   );

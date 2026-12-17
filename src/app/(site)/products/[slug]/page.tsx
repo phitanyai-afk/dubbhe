@@ -4,6 +4,8 @@ import { getProductDetail } from "@/lib/product-detail";
 import { getProductLines, getProductSlugs } from "@/lib/product-lines";
 import { getCaseStudyCards } from "@/lib/case-studies";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { seoMetadata } from "@/lib/seo";
 
 /** Cache Components needs at least one param; this one 404s until products are published. */
 const PLACEHOLDER = "__no-products__";
@@ -18,23 +20,14 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   const p = await getProductDetail(slug);
   if (!p) return {};
 
-  const seo = p.seo;
-  const title = seo?.title || p.name;
-  const description = seo?.description ?? p.short_description ?? undefined;
-  const image = seo?.open_graph.image ?? p.banner_url ?? p.image?.url;
-
-  return {
-    // The CMS title is complete, so skip the layout's "— Dubhe Merak" suffix.
-    title: seo?.title ? { absolute: seo.title } : p.name,
-    description,
-    keywords: seo?.keywords ?? undefined,
-    robots: seo?.robots,
-    openGraph: {
-      title: seo?.open_graph.title ?? `${title} — Dubhe Merak`,
-      description: seo?.open_graph.description ?? description,
-      images: image ? [image] : undefined,
-    },
-  };
+  return seoMetadata(p.seo, {
+    path: `/products/${slug}`,
+    contentTitle: p.name,
+    title: p.name,
+    description: p.short_description ?? undefined,
+    image: p.banner_url ?? p.image?.url,
+    type: "website",
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -49,13 +42,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
 
   return (
     <>
-      {p.seo?.json_ld && (
-        <script
-          type="application/ld+json"
-          // Escape "<" so the JSON can't close the script tag.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(p.seo.json_ld).replace(/</g, "\\u003c") }}
-        />
-      )}
+      <JsonLd data={p.seo?.json_ld} />
       <ProductDetail p={p} siblings={siblings} related={related} />
     </>
   );

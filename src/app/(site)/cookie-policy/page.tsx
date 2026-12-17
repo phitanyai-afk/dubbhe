@@ -3,11 +3,12 @@ import Link from "next/link";
 import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/cookie-policy", {
   title: "Cookie Policy",
   description: "Which cookies the Dubhe Merak website uses, why, and how to change your choice.",
-};
+});
 
 const rows = [
   ["dm-cookie-consent", "This site", "Essential", "Remembers your cookie choice", "Until you clear it"],

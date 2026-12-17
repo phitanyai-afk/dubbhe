@@ -4,6 +4,7 @@ import type { YoutubeVideo } from "@/lib/product-detail";
 import type { ProductFamilyKey } from "@/lib/product-lines";
 import type { CaseStudyCardData } from "@/components/ui/CaseStudyCard";
 import type { ListedCaseStudy } from "@/components/inner/CaseStudyGrid";
+import type { ApiSeo } from "@/lib/seo";
 
 /**
  * `GET /case-studies` item (see the API's OpenAPI spec at /docs). The live API
@@ -66,14 +67,7 @@ export type ApiCaseStudyDetail = ApiCaseStudy & {
   outcome?: { description: string | null; results: { title: string; description: string | null }[] } | null;
   videos?: (YoutubeVideo & { title: string | null; description: string | null })[];
   gallery?: { url: string; title: string | null; alt: string }[];
-  seo?: {
-    title: string;
-    description: string | null;
-    keywords: string | null;
-    robots: string;
-    open_graph: { title: string; description: string | null; image: string | null };
-    json_ld: Record<string, unknown> | null;
-  } | null;
+  seo?: ApiSeo | null;
   updated_at?: string | null;
 };
 

@@ -3,11 +3,12 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/terms", {
   title: "Terms of Use",
   description: "The terms that apply when you use the Dubhe Merak website, including product information, enquiries and intellectual property.",
-};
+});
 
 // Draft for legal review, including the site-implementation conditions raised in the 03 Dec meeting.
 const sections: LegalSection[] = [

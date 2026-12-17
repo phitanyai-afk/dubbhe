@@ -3,11 +3,12 @@ import { getPosts } from "@/lib/posts";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { PostListing } from "@/components/media/PostListing";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/news-events", {
   title: "News & events",
   description: "Launches, expos, installations and company news from Dubhe Merak and Dubhe Richus.",
-};
+});
 
 export default async function NewsPage() {
   const news = await getPosts("news");

@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { api, ApiError } from "@/lib/api";
 import type { ApiProduct } from "@/lib/product-lines";
+import type { ApiSeo } from "@/lib/seo";
 
 type Img = { url: string; alt: string };
 
@@ -38,15 +39,7 @@ export type ApiProductDetail = ApiProduct & {
   related_features: string[];
   technical_diagram: Img | null;
   brochure: { url: string; filename: string | null } | null;
-  seo: {
-    title: string;
-    description: string | null;
-    keywords: string | null;
-    canonical_url: string;
-    robots: string;
-    open_graph: { title: string; description: string | null; image: string | null };
-    json_ld: Record<string, unknown> | null;
-  } | null;
+  seo: ApiSeo | null;
   updated_at: string | null;
 };
 

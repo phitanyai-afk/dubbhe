@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { api, ApiError } from "@/lib/api";
+import type { ApiSeo } from "@/lib/seo";
 
 /** `GET /technologies` item (not in the API's OpenAPI spec yet; shape taken from the live API). */
 export type ApiTechnology = {
@@ -46,14 +47,7 @@ export type ApiTechnologyDetail = ApiTechnology & {
     title_part_two: string | null;
     short_description: string | null;
   } | null;
-  seo?: {
-    title: string;
-    description: string | null;
-    keywords: string | null;
-    robots: string;
-    open_graph: { title: string; description: string | null; image: string | null };
-    json_ld: Record<string, unknown> | null;
-  } | null;
+  seo?: ApiSeo | null;
   updated_at?: string | null;
 };
 
@@ -110,6 +104,16 @@ export async function getTechnologyDetail(slug: string): Promise<ApiTechnologyDe
 export async function getTechnologySlugs(): Promise<string[]> {
   try {
     return (await fetchTechnologies()).map((t) => t.slug);
+  } catch (err) {
+    console.error("Failed to load technologies", err);
+    return [];
+  }
+}
+
+/** Published technologies in display order; [] when none or the API is unreachable. */
+export async function getPublishedTechnologies(): Promise<ApiTechnology[]> {
+  try {
+    return await fetchTechnologies();
   } catch (err) {
     console.error("Failed to load technologies", err);
     return [];

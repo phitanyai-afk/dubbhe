@@ -24,19 +24,39 @@ export function apiUrl(path: string): string {
   return new URL(path.replace(/^\/+/, ""), API_BASE_URL).toString();
 }
 
+/**
+ * The API host drops requests with a 5xx (database connection errors) when many arrive
+ * at once — as they do during a build. GETs are safe to repeat, so they are retried with
+ * a growing, jittered backoff (so parallel build workers don't retry in lockstep);
+ * other methods are never retried.
+ */
+const GET_RETRY_DELAYS_MS = [500, 1500, 4000];
+
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   const { body, headers, ...rest } = options;
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const isGet = (rest.method ?? "GET").toUpperCase() === "GET";
 
-  const res = await fetch(apiUrl(path), {
-    ...rest,
-    headers: {
-      Accept: "application/json",
-      ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
-  });
+  // `attempt` is sent as a header so each retry is a distinct request: Next.js otherwise
+  // dedupes identical fetches in a render and would hand back the failed response.
+  const send = (attempt = 0) =>
+    fetch(apiUrl(path), {
+      ...rest,
+      headers: {
+        Accept: "application/json",
+        ...(attempt ? { "X-Retry-Attempt": String(attempt) } : {}),
+        ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
+        ...headers,
+      },
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
+    });
+
+  let res = await send();
+  for (const [i, delay] of (isGet ? GET_RETRY_DELAYS_MS : []).entries()) {
+    if (res.status < 500) break;
+    await new Promise((r) => setTimeout(r, delay * (0.5 + Math.random())));
+    res = await send(i + 1);
+  }
 
   const text = await res.text();
   let data: unknown = text;

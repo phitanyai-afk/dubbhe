@@ -2,34 +2,44 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { company, serviceBookingLink } from "@/lib/content";
 import { getSiteSettings } from "@/lib/settings";
+import { getPage, pageMetadata } from "@/lib/pages";
 import { PageHero } from "@/components/inner/PageHero";
 import { EnquiryForm } from "@/components/inner/EnquiryForm";
 import { MapEmbed } from "@/components/inner/MapEmbed";
 import { sectionY } from "@/components/inner/blocks";
+import { RichText } from "@/components/ui/RichText";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { phoneDisplay } = await getSiteSettings();
-  return {
+  const [{ phoneDisplay }, page] = await Promise.all([getSiteSettings(), getPage("contact")]);
+  return pageMetadata(page, {
+    path: "/contact",
     title: "Contact",
     description: `Send Dubhe Merak an enquiry, book a service visit, call ${phoneDisplay} or message us on WhatsApp. Commercial enquiries get a response within one business day.`,
-  };
+  });
 }
 
 const label = "font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase";
 
 export default async function ContactPage() {
-  const contact = await getSiteSettings();
+  const [contact, page] = await Promise.all([getSiteSettings(), getPage("contact")]);
+  const content = page?.content?.trim();
+
   return (
     <>
+      <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         compact
         image={{ src: "/images/pages/technology-banner.webp", alt: "", position: "60% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         title="Tell us what you're solving for."
-        description="Private commercial enquiries — hospitals, hotels, small businesses or anything else. Get a response within one business day."
+        description={
+          page?.excerpt?.trim() ||
+          "Private commercial enquiries — hospitals, hotels, small businesses or anything else. Get a response within one business day."
+        }
       />
 
       <section id="contact" aria-labelledby="enquiry-title" className="scroll-mt-24 bg-white">
@@ -42,6 +52,8 @@ export default async function ContactPage() {
             <p data-reveal className="-mt-2 mb-2 font-sans text-base leading-6 font-light md:text-lg">
               Share a few details and the right specialist will get back to you.
             </p>
+            {/* Optional copy from the CMS page (e.g. office notes); nothing until it's filled in. */}
+            {content && <RichText html={content} className="-mt-2 mb-2" />}
             <div data-reveal>
               <EnquiryForm />
             </div>

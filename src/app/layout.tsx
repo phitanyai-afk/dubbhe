@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { kanit, dotSans } from "@/lib/fonts";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dubhemerak.com"),
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     title: "Dubhe Merak — Domestic water & wastewater treatment",
     description:
       "Gravity-powered domestic water systems and fully automatic wastewater treatment plants for hospitals, hotels and businesses.",
-    images: ["/images/hero.webp"],
+    images: [DEFAULT_SHARE_IMAGE],
     type: "website",
   },
 };

@@ -8,12 +8,13 @@ import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { MediaFrame } from "@/components/motion/MediaFrame";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/case-studies/hotel-kochi", {
   title: "Hotel, Kochi — case study",
   description:
     "How a Kochi hotel replaced a high-maintenance sewage setup with Tusker Gold and a Standard domestic-water unit — installed in 14 days with the property open.",
-};
+});
 
 const facts = [
   ["Client", "Hotel · Kochi, Keralam"],

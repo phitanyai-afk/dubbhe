@@ -6,11 +6,12 @@ import { CycleBand, domesticCycle } from "@/components/technology/shared";
 import { ProductCards, domesticCards } from "@/components/product/ProductCards";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
+import { staticMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = staticMetadata("/technology/domestic-water-treatment", {
   title: "Domestic water treatment technology",
   description: "How Dubhe Richus systems filter domestic water through natural stone media — powered by gravity, with no added chemicals.",
-};
+});
 
 export default function DomesticWaterTechPage() {
   return (

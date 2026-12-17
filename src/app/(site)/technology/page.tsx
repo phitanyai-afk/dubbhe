@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getPage, pageMetadata } from "@/lib/pages";
+import { JsonLd } from "@/components/seo/JsonLd";
 import Image from "next/image";
 import { getTechnologyCards } from "@/lib/technologies";
 import { PageHero } from "@/components/inner/PageHero";
@@ -10,10 +12,16 @@ import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { MediaFrame } from "@/components/motion/MediaFrame";
 
-export const metadata: Metadata = {
+/** Used when the CMS page has no SEO (or the API is unreachable). */
+const fallbackMeta = {
+  path: "/technology",
   title: "Technology",
   description: "Two technologies, one standard: fully automatic wastewater treatment by Dubhe Merak and gravity-powered domestic water filtration by Dubhe Richus.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("technology"), fallbackMeta);
+}
 
 const counts = ["One", "Two", "Three", "Four", "Five", "Six"];
 
@@ -22,10 +30,12 @@ const countTitle = (n: number) =>
   n <= counts.length ? `${counts[n - 1]} ${n === 1 ? "technology" : "technologies"}.` : "Our technologies.";
 
 export default async function TechnologyPage() {
+  const page = await getPage("technology");
   const techs = await getTechnologyCards();
 
   return (
     <>
+      <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         image={{ src: "/images/pages/technology-overview-banner.webp", alt: "", position: "70% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Technology" }]}

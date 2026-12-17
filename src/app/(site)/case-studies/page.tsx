@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getPage, pageMetadata } from "@/lib/pages";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getCaseStudyListing } from "@/lib/case-studies";
 import { getTestimonialCards } from "@/lib/testimonials";
 import { PageHero } from "@/components/inner/PageHero";
@@ -8,17 +10,25 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 
-export const metadata: Metadata = {
+/** Used when the CMS page has no SEO (or the API is unreachable). */
+const fallbackMeta = {
+  path: "/case-studies",
   title: "Case studies",
   description:
     "Real Dubhe installs at hospitals, hotels and small businesses — each structured as problem, proposed solution, installation and measured outcome.",
 };
 
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("case-studies"), fallbackMeta);
+}
+
 export default async function CaseStudiesPage() {
+  const page = await getPage("case-studies");
   const [{ items, filters }, testimonials] = await Promise.all([getCaseStudyListing(), getTestimonialCards(3)]);
 
   return (
     <>
+      <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         compact
         image={{ src: "/images/pages/case-studies-banner.webp", alt: "", position: "60% 50%" }}

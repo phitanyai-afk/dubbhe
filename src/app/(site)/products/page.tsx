@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getPage, pageMetadata } from "@/lib/pages";
+import { JsonLd } from "@/components/seo/JsonLd";
 import Image from "next/image";
 import clsx from "clsx";
 import type { Product, ProductLine as ProductLineData } from "@/lib/content";
@@ -10,11 +12,17 @@ import { ProductLine } from "@/components/sections/ProductLine";
 import { Reveal } from "@/components/motion/Reveal";
 import { MediaFrame } from "@/components/motion/MediaFrame";
 
-export const metadata: Metadata = {
+/** Used when the CMS page has no SEO (or the API is unreachable). */
+const fallbackMeta = {
+  path: "/products",
   title: "Products",
   description:
     "Dubhe Merak wastewater plants — Bayaweaver, Tusker Gold and Narwhal Steller — and Dubhe Richus domestic water systems: Medium, Standard and Commercial.",
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("products"), fallbackMeta);
+}
 
 type Family = {
   id: string;
@@ -125,10 +133,12 @@ function FamilyIntro({ f, line }: { f: Family; line: ProductLineData }) {
 }
 
 export default async function ProductsPage() {
+  const page = await getPage("products");
   const productLines = await getProductLines();
 
   return (
     <>
+      <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         image={{ src: "/images/pages/products-banner.webp", alt: "", position: "58% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
