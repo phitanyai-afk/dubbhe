@@ -1,6 +1,8 @@
 import { cacheLife } from "next/cache";
 import { api } from "@/lib/api";
+import { getProductDetail } from "@/lib/product-detail";
 import { productLines, richusLogo, shade, type Product, type ProductLine } from "@/lib/content";
+import type { ProductCardData } from "@/components/product/ProductCards";
 
 export type ProductFamilyKey = "dubhe_merak" | "dubhe_richus";
 
@@ -14,6 +16,8 @@ export type ApiProduct = {
   banner_url: string | null;
   image: { url: string; alt: string } | null;
   sort_order: number;
+  /** The technology the product is built on. */
+  technology: { id: number; slug: string; title: string } | null;
   sectors: { id: number; title: string }[];
 };
 
@@ -48,11 +52,12 @@ export async function getProductSlugs(): Promise<string[]> {
 const localBySlug = new Map(productLines.flatMap((l) => l.products).map((p) => [p.slug, p]));
 
 /**
- * The API decides which products show, their order, name, copy, image and sectors.
+ * The API decides which products show, their order, name, copy, image and features.
  * Art direction the API has no fields for (logo, gradient, overlay, focal points)
- * comes from the matching local entry by slug, when there is one.
+ * comes from the matching local entry by slug, when there is one. Product copy never
+ * falls back to local text: what the admin leaves empty stays empty.
  */
-function toProduct(p: ApiProduct): Product {
+function toProduct(p: ApiProduct, features: string[]): Product {
   const local = localBySlug.get(p.slug);
   const apiImage = p.image?.url ?? p.banner_url;
 
@@ -60,8 +65,8 @@ function toProduct(p: ApiProduct): Product {
     slug: p.slug,
     name: p.name,
     href: `/products/${p.slug}`,
-    description: p.short_description ?? local?.description ?? "",
-    tags: p.sectors.length ? p.sectors.map((s) => s.title) : (local?.tags ?? []),
+    description: p.short_description?.trim() ?? "",
+    features,
     logo: local?.logo ?? (p.family.key === "dubhe_richus" ? richusLogo : undefined),
     showName: local ? local.showName : true,
     align: local?.align,
@@ -73,6 +78,44 @@ function toProduct(p: ApiProduct): Product {
         ? { image: local.image, overlay: local.overlay }
         : { image: { src: "", alt: "" } }),
   };
+}
+
+/**
+ * Feature titles per product slug, from `GET /products/{slug}` (the listing has no features).
+ * A product whose details fail to load just shows no features.
+ */
+async function getFeatureTitles(products: ApiProduct[]): Promise<Map<string, string[]>> {
+  const entries = await Promise.all(
+    products.map(async (p): Promise<[string, string[]]> => {
+      try {
+        const detail = await getProductDetail(p.slug);
+        return [p.slug, (detail?.features ?? []).map((f) => f.title?.trim()).filter((t): t is string => !!t)];
+      } catch (err) {
+        console.error(`Failed to load features for product "${p.slug}"`, err);
+        return [p.slug, []];
+      }
+    }),
+  );
+  return new Map(entries);
+}
+
+/**
+ * Cards for the products built on a technology (its page's "systems" section), in display
+ * order: image, name and key features (or, without features, the short description), all
+ * from the CMS. [] when none or the API is unreachable.
+ */
+export async function getProductCardsForTechnology(technologySlug: string): Promise<ProductCardData[]> {
+  const products = (await getPublishedProducts()).filter((p) => p.technology?.slug === technologySlug);
+  const features = await getFeatureTitles(products);
+  return products.map((p) => {
+    const src = p.image?.url ?? p.banner_url;
+    return {
+      name: p.name,
+      spec: features.get(p.slug)?.join(" · ") || p.short_description?.trim() || "",
+      href: `/products/${p.slug}`,
+      image: src ? { src, alt: p.image?.alt || p.name } : undefined,
+    };
+  });
 }
 
 /**
@@ -88,10 +131,14 @@ export async function getProductLines(): Promise<ProductLine[]> {
     return [];
   }
 
+  const features = await getFeatureTitles(products);
+
   return productLines
     .map((line) => ({
       ...line,
-      products: products.filter((p) => lineIdByFamily[p.family.key] === line.id).map(toProduct),
+      products: products
+        .filter((p) => lineIdByFamily[p.family.key] === line.id)
+        .map((p) => toProduct(p, features.get(p.slug) ?? [])),
     }))
     .filter((line) => line.products.length > 0);
 }

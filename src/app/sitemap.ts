@@ -18,8 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/about",
     "/technology",
-    // Hand-built until the CMS publishes it; dropped below if it is also an API slug.
-    "/technology/domestic-water-treatment",
     "/products",
     "/applications",
     "/case-studies",

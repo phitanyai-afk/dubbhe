@@ -3,7 +3,7 @@ import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { CheckList, Placeholder, Split, SplitText, VideoPlaceholder, sectionY } from "@/components/inner/blocks";
 import { CycleBand } from "@/components/technology/shared";
-import { ProductCards, domesticCards, wastewaterCards, type ProductCardData } from "@/components/product/ProductCards";
+import { ProductCards, type ProductCardData } from "@/components/product/ProductCards";
 import { RichText } from "@/components/ui/RichText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
@@ -12,32 +12,17 @@ type LocalArt = {
   /** Used until the CMS has a banner. */
   hero: { src: string; alt: string; position?: string };
   video: { src: string; label: string };
-  products: ProductCardData[];
-  /** Used when the CMS leaves the "systems" heading empty. */
-  systems: { eyebrow: string; title: [string, string]; description: string };
 };
 
-/** Imagery and product cards the API has no fields for, by slug. */
+/** Imagery the API has no fields for, by slug. */
 const local: Record<string, LocalArt> = {
   "wastewater-treatment": {
     hero: { src: "/images/pages/technology-wastewater-hero.webp", alt: "", position: "60% 50%" },
     video: { src: "/images/pages/technology-wastewater-video.webp", label: "MBR treatment explainer" },
-    products: wastewaterCards,
-    systems: {
-      eyebrow: "Systems using this technology",
-      title: ["Bayaweaver, Tusker Gold", "& Narwhal Steller."],
-      description: "Fully automatic, AI-assisted treatment plants — each with its own identity and model line-up.",
-    },
   },
   "domestic-water-treatment": {
     hero: { src: "/images/pages/technology-banner.webp", alt: "", position: "60% 50%" },
     video: { src: "/images/pages/technology-water-video.webp", label: "Gravity filtration explainer" },
-    products: domesticCards,
-    systems: {
-      eyebrow: "Systems using this technology",
-      title: ["Medium, Standard", "& Commercial."],
-      description: "Gravity-powered filtration systems sized to the property — no electricity, minimal maintenance.",
-    },
   },
 };
 
@@ -54,9 +39,9 @@ function twoLine(a: string | null | undefined, b: string | null | undefined): [s
 /**
  * Technology page built from `GET /technologies/{slug}`: intro with checklist
  * (section one), the "how it works" stats band (section two) and the systems
- * heading (section three). Sections with no data are left out.
+ * heading (section three) over the products built on it. Sections with no data are left out.
  */
-export function TechnologyDetail({ tech }: { tech: ApiTechnologyDetail }) {
+export function TechnologyDetail({ tech, products }: { tech: ApiTechnologyDetail; products: ProductCardData[] }) {
   const art = local[tech.slug];
   // CMS banner first, then the hand-picked photo, then the CMS card image.
   const banner = toImage(tech.banner, "");
@@ -75,10 +60,7 @@ export function TechnologyDetail({ tech }: { tech: ApiTechnologyDetail }) {
   const stats = (two?.stats ?? []).filter((s) => text(s.stats) || text(s.title));
   const bandTitle = twoLine(two?.title_part_one, two?.title_part_two);
 
-  const systemsTitle = twoLine(three?.title_part_one, three?.title_part_two);
-  const systems = systemsTitle
-    ? { eyebrow: text(three?.tagline), title: systemsTitle, description: text(three?.short_description) }
-    : art?.systems;
+  const systemsTitle = twoLine(three?.title_part_one, three?.title_part_two) ?? ["Systems using", "this technology."];
 
   return (
     <>
@@ -117,17 +99,18 @@ export function TechnologyDetail({ tech }: { tech: ApiTechnologyDetail }) {
         />
       )}
 
-      {art && systems && (
+      {/* Products built on this technology (from the CMS); hidden when there are none. */}
+      {products.length > 0 && (
         <section aria-labelledby="systems-title" className="bg-white">
           <Reveal className={`container-x flex flex-col gap-12 ${sectionY}`}>
             <SectionHeading
               id="systems-title"
-              eyebrow={systems.eyebrow}
-              title={systems.title}
-              description={systems.description}
+              eyebrow={text(three?.tagline)}
+              title={systemsTitle}
+              description={text(three?.short_description)}
               width={960}
             />
-            <ProductCards cards={art.products} />
+            <ProductCards cards={products} />
           </Reveal>
         </section>
       )}

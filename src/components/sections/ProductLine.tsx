@@ -101,9 +101,10 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
           {product.description && (
             <p className="font-display text-xl leading-8 font-light sm:text-2xl">{product.description}</p>
           )}
-          {product.tags.length > 0 && (
+          {/* Key features from the admin, as one "A · B · C" line (per the design); hidden when none are assigned. */}
+          {product.features.length > 0 && (
             <p className="font-sans text-sm leading-6 font-light tracking-[0.5px] text-white/75 sm:text-base">
-              {product.tags.join("  ·  ")}
+              {product.features.join("  ·  ")}
             </p>
           )}
           <Button href={product.href ?? "/products"}>Explore {product.name}</Button>

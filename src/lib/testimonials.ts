@@ -14,6 +14,12 @@ export type ApiTestimonial = {
     byline: string | null;
     photo: { url: string; alt: string } | null;
   };
+  /**
+   * Customer's brand logo and star rating (1–5). Not in the API yet: the names are the ones
+   * asked of the backend; until it sends them, cards show neither.
+   */
+  logo?: { url: string; alt: string | null } | null;
+  rating?: number | null;
   sort_order: number;
 };
 
@@ -30,11 +36,19 @@ const quoted = (q: string) => {
   return /^["“]/.test(s) ? s : `“${s}”`;
 };
 
-const toCard = ({ quote, author }: ApiTestimonial): Testimonial => ({
+/** Whole stars, 1–5; undefined when unset or out of range. */
+const toRating = (r: number | null | undefined) => {
+  const n = Math.round(Number(r));
+  return n >= 1 && n <= 5 ? n : undefined;
+};
+
+const toCard = ({ quote, author, logo, rating }: ApiTestimonial): Testimonial => ({
   quote: quoted(quote),
   name: author.name,
   role: author.byline || [author.title, author.organisation].filter(Boolean).join(", ") || undefined,
   photo: author.photo?.url,
+  logo: logo?.url ? { src: logo.url, alt: logo.alt || author.organisation || "" } : undefined,
+  rating: toRating(rating),
 });
 
 /** Published testimonials as cards (the first `limit`, or all); [] when none or the API is unreachable. */

@@ -157,6 +157,32 @@ export async function getCaseStudyCards(limit: number): Promise<CaseStudyCardDat
 }
 
 /**
+ * Case studies whose installed systems include the product (first `limit`, in display order).
+ * The listing doesn't say which products were installed, so each study's details are read
+ * (cached); one that fails to load is skipped. [] when none or the API is unreachable.
+ */
+export async function getCaseStudyCardsForProduct(productSlug: string, limit: number): Promise<CaseStudyCardData[]> {
+  try {
+    const all = await fetchCaseStudies();
+    const details = await Promise.all(
+      all.map((cs) =>
+        getCaseStudyDetail(cs.slug).catch((err) => {
+          console.error(`Failed to load case study "${cs.slug}"`, err);
+          return null;
+        }),
+      ),
+    );
+    return all
+      .filter((_, i) => details[i]?.systems_installed?.some((s) => s.slug === productSlug))
+      .slice(0, limit)
+      .map(toCard);
+  } catch (err) {
+    console.error("Failed to load case studies", err);
+    return [];
+  }
+}
+
+/**
  * Every published case study for the listing page, plus the sectors to filter by
  * (in order of first appearance). Empty when none or the API is unreachable.
  */

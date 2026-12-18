@@ -1,14 +1,28 @@
 import Image from "next/image";
 
-/** A testimonial card; `logo` and `rating` are optional (CMS testimonials have neither). */
+/** A testimonial card; the brand logo and star rating show only when set. */
 export type Testimonial = {
   quote: string;
   name: string;
   role?: string;
+  /** Whole stars, 1–5. */
   rating?: number;
-  logo?: { src: string; width: number; height: number; alt: string };
+  logo?: { src: string; alt: string };
   photo?: string;
 };
+
+const STAR = "M6 0L7.76336 3.57295L11.7063 4.1459L8.85317 6.92705L9.52671 10.8541L6 9L2.47329 10.8541L3.14683 6.92705L0.293661 4.1459L4.23664 3.57295L6 0Z";
+
+/** Five stars, the first `rating` filled (same artwork as the design's star strip). */
+function Stars({ rating }: { rating: number }) {
+  return (
+    <svg role="img" aria-label={`${rating} out of 5 stars`} width={72} height={12} viewBox="0 0 72 12" className="shrink-0">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path key={i} d={STAR} transform={`translate(${i * 15} 0)`} fill={i < rating ? "#FB9826" : "#D9D9D9"} />
+      ))}
+    </svg>
+  );
+}
 
 /** White quote card; on hover/focus the customer's portrait fills it. Used on Home and /testimonials. */
 export function TestimonialCard({ t }: { t: Testimonial }) {
@@ -31,25 +45,19 @@ export function TestimonialCard({ t }: { t: Testimonial }) {
 
       {(t.logo || !!t.rating) && (
         <div className="relative flex items-center justify-between">
-          <span className="flex h-12 w-[97px] items-center">
+          {/* CMS logos come in any size: fit them to the design's 97×48 slot, left-aligned. */}
+          <span className="relative flex h-12 w-[97px] items-center">
             {t.logo && (
               <Image
                 src={t.logo.src}
                 alt={t.logo.alt}
-                width={t.logo.width}
-                height={t.logo.height}
-                className="h-auto max-h-12 w-auto transition-[filter] duration-500 group-hover:brightness-0 group-hover:invert group-focus-visible:brightness-0 group-focus-visible:invert"
+                fill
+                sizes="97px"
+                className="object-contain object-left transition-[filter] duration-500 group-hover:brightness-0 group-hover:invert group-focus-visible:brightness-0 group-focus-visible:invert"
               />
             )}
           </span>
-          {!!t.rating && (
-            <Image
-              src={t.rating === 5 ? "/images/icons/stars-5.svg" : "/images/icons/stars-4.svg"}
-              alt={`${t.rating} out of 5 stars`}
-              width={72}
-              height={12}
-            />
-          )}
+          {!!t.rating && <Stars rating={t.rating} />}
         </div>
       )}
 

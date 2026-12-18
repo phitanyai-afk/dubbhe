@@ -38,6 +38,8 @@ export function ProductDetail({
   related: readonly CaseStudyCardData[];
 }) {
   const drinking = p.family.key === "dubhe_richus";
+  // "Company · technology" above the product heading, per the design; just the company when no technology is assigned.
+  const eyebrow = [p.family.label, p.technology?.title?.trim()].filter(Boolean).join(" · ");
   const brochureHref = p.brochure?.url ?? familyBrochures[p.family.key];
   const heroImage = p.banner_url ?? p.image?.url;
   const overviewImage = p.image ?? (p.banner_url ? { url: p.banner_url, alt: p.name } : null);
@@ -83,7 +85,7 @@ export function ProductDetail({
           )
         }
       >
-        <SplitText display eyebrow={p.family.label} title={p.content_title ?? p.name} body={[]}>
+        <SplitText display eyebrow={eyebrow} title={p.content_title ?? p.name} body={[]}>
           {p.description && <RichText html={p.description} />}
           {p.counters.length > 0 && (
             <dl data-reveal className="grid w-full grid-cols-2 gap-4 border-y border-black/10 py-5 sm:grid-cols-3">
@@ -187,7 +189,7 @@ export function ProductDetail({
                 {sideList && (
                   <div className="flex flex-col gap-5">
                     <h3 data-reveal className="font-display text-2xl leading-8">
-                      Key features
+                      Labelled on the diagram
                     </h3>
                     <ul data-reveal className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                       {p.related_features.map((item) => (
@@ -384,14 +386,14 @@ export function ProductDetail({
         </section>
       )}
 
-      {/* Case studies (the API doesn't link studies to products, so these are the latest ones) */}
+      {/* Related case studies: installs that used this product; hidden when there are none. */}
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="bg-white">
           <Reveal className={`container-x flex flex-col gap-12 ${sectionY}`}>
             <SectionHeading
               id="related-title"
-              eyebrow="Case studies"
-              title={["Real installs,", "real outcomes."]}
+              eyebrow="Related case studies"
+              title={[`Where ${p.name}`, "has been installed."]}
               width={760}
               action={
                 <Button variant="outline" href="/case-studies">

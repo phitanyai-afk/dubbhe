@@ -4,6 +4,7 @@ import { getTechnologyDetail, getTechnologySlugs, toImage } from "@/lib/technolo
 import { TechnologyDetail } from "@/components/technology/TechnologyDetail";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { seoMetadata } from "@/lib/seo";
+import { getProductCardsForTechnology } from "@/lib/product-lines";
 
 /** Cache Components needs at least one param; this one 404s until technologies are published. */
 const PLACEHOLDER = "__no-technologies__";
@@ -33,13 +34,13 @@ export default async function TechnologyPage({ params }: PageProps<"/technology/
   const { slug } = await params;
   if (slug === PLACEHOLDER) notFound();
 
-  const tech = await getTechnologyDetail(slug);
+  const [tech, products] = await Promise.all([getTechnologyDetail(slug), getProductCardsForTechnology(slug)]);
   if (!tech) notFound();
 
   return (
     <>
       <JsonLd data={tech.seo?.json_ld} />
-      <TechnologyDetail tech={tech} />
+      <TechnologyDetail tech={tech} products={products} />
     </>
   );
 }

@@ -65,11 +65,3 @@ export function ProofStrip() {
     </section>
   );
 }
-
-/** Steps for the Dubhe Richus gravity system, shared with the product pages. */
-export const domesticCycle: CycleStep[] = [
-  { step: "01 · Working", value: "0 W", title: "Powered by gravity", body: "No electricity needed" },
-  { step: "02 · Duty", value: "5–7", title: "Manual backwash", body: "Every 5–7 days" },
-  { step: "03 · Treatment", value: "0%", title: "No added chemicals", body: "Up to 99% effective, depending on groundwater conditions" },
-  { step: "04 · Experience", value: "30+", title: "Years in the field", body: "Installed in homes and institutions since 1993" },
-];

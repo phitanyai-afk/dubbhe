@@ -112,7 +112,8 @@ export type Product = {
   logo?: { src: string; width: number; height: number; chip?: boolean };
   showName?: boolean;
   description: string;
-  tags: string[];
+  /** Key features (titles from the product's CMS `features`); none when the admin has assigned none. */
+  features: string[];
   /** `position` is the desktop focal point; `mobilePosition` keeps the product in frame on narrow screens. */
   image: { src: string; alt: string; position?: string; mobilePosition?: string };
   overlay?: { src: string; alt: string };
@@ -135,7 +136,14 @@ export const shade =
 
 export const richusLogo ={ src: "/images/logo-dubhe-richus.png", width: 291, height: 28, chip: true };
 
-export const productLines: ProductLine[] = [
+/** Art direction for a product the API has no fields for; its copy and features come from the CMS. */
+export type ProductArt = Omit<Product, "description" | "features">;
+
+/**
+ * Product line headings plus per-product art direction, matched to API products by slug
+ * (see `lib/product-lines.ts`). Which products show, and all their copy, comes from the API.
+ */
+export const productLines: (Omit<ProductLine, "products"> & { products: ProductArt[] })[] = [
   {
     id: "dubhe-merak",
     eyebrow: "Dubhe Merak · Wastewater treatment",
@@ -147,9 +155,6 @@ export const productLines: ProductLine[] = [
         slug: "bayaweaver",
         name: "Bayaweaver",
         logo: { src: "/images/logo-bayaweaver.svg", width: 342, height: 44 },
-        description:
-          "A heavy-duty, fully automatic AI water treatment machine. No added treatment chemicals, low maintenance and designed for treated-water reuse.",
-        tags: ["Fully automatic AI system", "No added chemicals", "Low maintenance"],
         href: "/products/bayaweaver",
         image: { src: "/images/bayaweaver.webp", alt: "Bayaweaver treatment unit installed in a sunlit apartment interior", mobilePosition: "82% 50%" },
         gradient: shade,
@@ -159,9 +164,6 @@ export const productLines: ProductLine[] = [
         href: "/products/tusker-gold",
         name: "Tusker Gold",
         logo: { src: "/images/logo-tusker-gold.svg", width: 290, height: 52 },
-        description:
-          "A compact sewage treatment plant with low-odour operation, skid-mounted for relocation, and advanced MBR technology.",
-        tags: ["Fully automatic AI system", "Skid-mounted", "Heavy-duty treatment"],
         image: { src: "/images/tusker-gold-2026.webp", alt: "Tusker Gold 1724 membrane bioreactor unit standing in still water under a spotlight", mobilePosition: "66% 50%" },
         gradient: "linear-gradient(90deg, rgba(0,0,0,0.88) 3.19%, rgba(0,0,0,0) 65.84%)",
       },
@@ -170,9 +172,6 @@ export const productLines: ProductLine[] = [
         href: "/products/narwhal-steller",
         name: "Narwhal Steller",
         logo: { src: "/images/logo-narwhal-steller.svg", width: 328, height: 52 },
-        description:
-          "A high-performance effluent treatment plant — fast, reliable treatment through efficient aerobic bacteria and membrane bioreactor (MBR) technology.",
-        tags: ["Effluent treatment plant", "MBR technology", "Moving rails or wheels"],
         image: { src: "/images/narwhal-steller-bg.webp", alt: "", position: "50% 71%" },
         overlay: { src: "/images/narwhal-steller-product.webp", alt: "Narwhal Steller effluent treatment plant" },
         gradient: shade,
@@ -192,8 +191,6 @@ export const productLines: ProductLine[] = [
         name: "Medium",
         showName: true,
         logo: richusLogo,
-        description: "Twin-cylinder gravity filtration for single-storey homes. No electricity, no added chemicals.",
-        tags: ["1,250 L/day", "Up to 1,500 sq ft single-storey house"],
         image: { src: "/images/richus-medium.webp", alt: "Dubhe Richus Medium twin-cylinder filter in a black frame against a sunlit wall", mobilePosition: "88% 50%" },
         gradient: shade,
       },
@@ -203,8 +200,6 @@ export const productLines: ProductLine[] = [
         name: "Standard",
         showName: true,
         logo: richusLogo,
-        description: "Our most-installed model — 2,500 litres a day for a double-storey household.",
-        tags: ["2,500 L/day", "Up to 3,500 sq ft double-storey house"],
         image: { src: "/images/richus-standard.webp", alt: "Twin-cylinder Dubhe Richus Standard filter against a sunlit garden wall", mobilePosition: "88% 50%" },
         // Text sits left: the new photo places the unit on the right.
         gradient: shade,
@@ -215,8 +210,6 @@ export const productLines: ProductLine[] = [
         name: "Commercial",
         showName: true,
         logo: richusLogo,
-        description: "Super Jet Technology sized to the property, built to collect treated water in bulk.",
-        tags: ["Customised design", "Apartments, hotels, hospitals"],
         image: { src: "/images/commercial-2026.webp", alt: "Dubhe Richus Commercial multi-cylinder system against a sunlit wall", mobilePosition: "85% 50%" },
         gradient: shade,
       },
