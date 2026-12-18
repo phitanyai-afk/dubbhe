@@ -23,7 +23,7 @@ export function PostCard({ post, href }: { post: Post; href: string }) {
         <p className="flex items-center gap-3 font-sans text-xs leading-4">
           {post.category && <span className="font-semibold tracking-[1.5px] text-brand uppercase">{post.category}</span>}
           <time dateTime={post.date} className="text-sm text-black/50">
-            {post.event ? post.event.when : formatDate(post.date)}
+            {post.event?.when ?? formatDate(post.date)}
           </time>
         </p>
         <h3 className="font-display text-[22px] leading-[30px] font-normal">{post.title}</h3>

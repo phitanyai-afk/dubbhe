@@ -1,3 +1,5 @@
+import type { TocItem } from "@/lib/toc";
+
 /**
  * A news story or blog article. CMS posts (see `lib/posts.ts`) carry only the
  * basics plus `html`; the structured body fields remain for hand-written posts.
@@ -8,14 +10,19 @@ export type Post = {
   excerpt: string;
   /** ISO date, used for sorting and <time>. */
   date: string;
-  /** Drives the filter chips; CMS posts have none. */
+  /** Content type (News, Event, Press): drives the filter chips and the card labels. */
   category?: string;
   image?: { src: string; alt: string; position?: string };
   readTime?: string;
-  /** `tickets`: external ticket / registration link ("#" until the client supplies it). */
-  event?: { when: string; city: string; venue: string; stand: string; timings: string; tickets: string };
-  /** Sanitised article HTML from the CMS; replaces lead / body / figure / quote. */
+  /**
+   * Set for event posts (type "event"), with the details the admin filled in.
+   * `tickets`: ticket / registration link.
+   */
+  event?: { when?: string; city?: string; venue?: string; stand?: string; timings?: string; tickets?: string };
+  /** Sanitised article HTML from the CMS (headings carry anchor ids); replaces lead / body / figure / quote. */
   html?: string;
+  /** The article's <h2>–<h4> headings, for the "In this article" sidebar. */
+  toc?: TocItem[];
   lead?: string;
   body?: { heading?: string; paragraphs: string[] }[];
   figure?: { src: string; caption: string };

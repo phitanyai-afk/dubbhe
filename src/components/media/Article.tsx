@@ -30,7 +30,19 @@ export async function Article({ post, section, base, related }: { post: Post; se
     .filter(Boolean)
     .join("  ·  ");
   const body = post.body ?? [];
-  const toc = body.filter((b) => b.heading);
+  // Contents: the CMS article's headings, or the headings of a hand-written body.
+  const toc = post.html
+    ? (post.toc ?? [])
+    : body.flatMap((b, i) => (b.heading ? [{ id: `s-${i}`, text: b.heading, level: 2 as const }] : []));
+  // Only the event details the admin filled in.
+  const eventDetails = post.event
+    ? ([
+        ["Date", post.event.when],
+        ["Venue", post.event.venue],
+        ["Stand", post.event.stand],
+        ["Timings", post.event.timings],
+      ] as [string, string | undefined][]).filter((d): d is [string, string] => !!d[1])
+    : [];
 
   return (
     <>
@@ -58,7 +70,12 @@ export async function Article({ post, section, base, related }: { post: Post; se
                 {post.lead}
               </p>
             )}
-            {post.html && <RichText html={post.html} className="gap-5 text-black/80 md:leading-[30px] [&_blockquote]:border-l-[3px] [&_blockquote]:border-brand [&_blockquote]:pl-7" />}
+            {post.html && (
+              <RichText
+                html={post.html}
+                className="gap-5 text-black/80 md:leading-[30px] [&_blockquote]:border-l-[3px] [&_blockquote]:border-brand [&_blockquote]:pl-7 [&_h2,&_h3,&_h4]:scroll-mt-28"
+              />
+            )}
             {body.map((b, i) => (
               <div key={i} className="flex flex-col gap-5">
                 {i === 1 && post.figure && (
@@ -90,45 +107,48 @@ export async function Article({ post, section, base, related }: { post: Post; se
           </article>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+            {/* Events: their details (hidden until the admin fills some in). Other posts: the contents list. */}
             {post.event ? (
-              <div data-reveal className="flex flex-col gap-4 bg-mist p-8">
-                <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">Event details</p>
-                {(
-                  [
-                    ["Date", post.event.when],
-                    ["Venue", post.event.venue],
-                    ["Stand", post.event.stand],
-                    ["Timings", post.event.timings],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k} className="flex flex-col gap-0.5">
-                    <span className="font-sans text-[13px] leading-[18px] text-black/55">{k}</span>
-                    <span className="font-display text-lg leading-[26px]">{v}</span>
-                  </div>
-                ))}
-                <Button
-                  variant="dark"
-                  href={post.event.tickets}
-                  {...(post.event.tickets.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-                  className="mt-2 w-fit"
-                >
-                  Book tickets
-                </Button>
-              </div>
+              eventDetails.length > 0 && (
+                <div data-reveal className="flex flex-col gap-4 bg-mist p-8">
+                  <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">Event details</p>
+                  {eventDetails.map(([k, v]) => (
+                    <div key={k} className="flex flex-col gap-0.5">
+                      <span className="font-sans text-[13px] leading-[18px] text-black/55">{k}</span>
+                      <span className="font-display text-lg leading-[26px]">{v}</span>
+                    </div>
+                  ))}
+                  {post.event.tickets && (
+                    <Button
+                      variant="dark"
+                      href={post.event.tickets}
+                      {...(post.event.tickets.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                      className="mt-2 w-fit"
+                    >
+                      Book tickets
+                    </Button>
+                  )}
+                </div>
+              )
             ) : (
               toc.length > 0 && (
                 <nav data-reveal aria-label="In this article" className="flex flex-col gap-3 bg-mist p-8">
                   <p className="font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase">In this article</p>
                   <ol className="flex flex-col gap-2.5">
-                    {body.map((b, i) =>
-                      b.heading ? (
-                        <li key={i}>
-                          <a href={`#s-${i}`} className="font-display text-lg leading-[26px] hover:text-brand">
-                            {b.heading}
-                          </a>
-                        </li>
-                      ) : null,
-                    )}
+                    {toc.map((h) => (
+                      <li key={h.id} className={h.level === 3 ? "pl-4" : h.level === 4 ? "pl-8" : undefined}>
+                        <a
+                          href={`#${h.id}`}
+                          className={
+                            h.level === 2
+                              ? "font-display text-lg leading-[26px] hover:text-brand"
+                              : "font-sans text-base leading-6 font-light text-black/75 hover:text-brand"
+                          }
+                        >
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
                   </ol>
                   <Button variant="dark" href="/contact" data-enquire="" className="mt-3 w-fit">
                     Talk to an expert

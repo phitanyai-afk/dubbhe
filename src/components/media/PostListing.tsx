@@ -80,7 +80,7 @@ export function PostListing({ posts, base, filters, noun }: { posts: Post[]; bas
                 <h2 className="font-display text-[clamp(1.75rem,1.3rem+1.2vw,2.25rem)] leading-[1.25] font-normal">{featured.title}</h2>
                 {featured.excerpt && <p className="font-sans text-base leading-7 font-light md:text-lg">{featured.excerpt}</p>}
                 <p className="font-sans text-sm leading-5 text-black/55">
-                  {featured.event ? `${featured.event.when} · ${featured.event.venue}` : `${formatDate(featured.date)}${featured.readTime ? ` · ${featured.readTime}` : ""}`}
+                  {[featured.event?.when ?? formatDate(featured.date), featured.event?.venue ?? featured.readTime].filter(Boolean).join(" · ")}
                 </p>
                 <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-3xl bg-black py-3 pr-3 pl-5 font-sans text-base leading-6 font-bold text-white">
                   {featured.event ? "View event" : featured.readTime ? "Read article" : "Read story"}

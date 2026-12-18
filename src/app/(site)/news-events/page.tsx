@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPosts } from "@/lib/posts";
+import { getPostFilters, getPosts } from "@/lib/posts";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { PostListing } from "@/components/media/PostListing";
@@ -11,7 +11,7 @@ export const metadata: Metadata = staticMetadata("/news-events", {
 });
 
 export default async function NewsPage() {
-  const news = await getPosts("news");
+  const [news, filters] = await Promise.all([getPosts("news"), getPostFilters("news")]);
 
   return (
     <>
@@ -22,7 +22,7 @@ export default async function NewsPage() {
         title="News & events."
         description="Launches, expos, installs and company news from Dubhe Merak and Dubhe Richus."
       />
-      <PostListing posts={news} base="/news-events" filters={[]} noun={["story", "stories"]} />
+      <PostListing posts={news} base="/news-events" filters={filters} noun={["story", "stories"]} />
       <CtaBanner />
     </>
   );

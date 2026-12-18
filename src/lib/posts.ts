@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { api, ApiError } from "@/lib/api";
 import type { Post } from "@/lib/media";
 import type { ApiSeo } from "@/lib/seo";
+import { withHeadingAnchors } from "@/lib/toc";
 
 /** `GET /news` or `GET /blog` item (the API's `Post` schema, see /docs). */
 export type ApiPost = {
@@ -12,12 +13,16 @@ export type ApiPost = {
   date: string;
   excerpt: string | null;
   image: { url: string; alt: string } | null;
+  /** News only: the content type (News, Event, Press). */
+  type?: { id: number; slug: string; name: string } | null;
 };
 
 /** `GET /news/{slug}` or `GET /blog/{slug}`. */
 export type ApiPostDetail = ApiPost & {
   /** Sanitised HTML. */
   content: string | null;
+  /** News only: details for an event post (any field may be empty). */
+  event?: { dates: string | null; venue: string | null; stand: string | null; timings: string | null } | null;
   seo?: ApiSeo | null;
   updated_at?: string | null;
 };
@@ -46,7 +51,25 @@ const toPost = (p: ApiPost): Post => ({
   excerpt: p.excerpt?.trim() ?? "",
   date: p.date,
   image: p.image ? { src: p.image.url, alt: p.image.alt } : undefined,
+  category: p.type?.name?.trim() || undefined,
 });
+
+/**
+ * Filter chips for a collection: the content types its posts use, in the CMS's type
+ * order (News, Event, Press). [] when no post has a type, which hides the chips.
+ */
+export async function getPostFilters(kind: PostKind): Promise<string[]> {
+  try {
+    const types = new Map<string, number>();
+    for (const p of await fetchPosts(kind)) {
+      const name = p.type?.name?.trim();
+      if (name && !types.has(name)) types.set(name, p.type!.id);
+    }
+    return [...types].sort((a, b) => a[1] - b[1]).map(([name]) => name);
+  } catch {
+    return []; // getPosts already logs the failure
+  }
+}
 
 /** Every published post of a collection, newest first; [] when none or the API is unreachable. */
 export async function getPosts(kind: PostKind): Promise<Post[]> {
@@ -75,9 +98,22 @@ export async function getPost(kind: PostKind, slug: string): Promise<{ post: Pos
   cacheLife("minutes");
   try {
     const { data } = await api<{ data: ApiPostDetail }>(`${kind}/${encodeURIComponent(slug)}`);
-    const html = data.content?.trim() || undefined;
+    const content = data.content?.trim();
+    const { html, toc } = content ? withHeadingAnchors(content) : { html: undefined, toc: [] };
+    const t = (s: string | null | undefined) => s?.trim() || undefined;
+    const ev = data.event;
     return {
-      post: { ...toPost(data), html, readTime: kind === "blog" && html ? readTime(html) : undefined },
+      post: {
+        ...toPost(data),
+        html,
+        toc,
+        readTime: kind === "blog" && html ? readTime(html) : undefined,
+        // Event posts get the event sidebar (with whatever details are filled in); the rest get the contents list.
+        event:
+          data.type?.slug === "event"
+            ? { when: t(ev?.dates), venue: t(ev?.venue), stand: t(ev?.stand), timings: t(ev?.timings) }
+            : undefined,
+      },
       seo: data.seo ?? null,
     };
   } catch (err) {
