@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { MediaFrame } from "@/components/motion/MediaFrame";
+import { getBannerHero } from "@/lib/banners";
 
 /** Used when the CMS page has no SEO (or the API is unreachable). */
 const fallbackMeta = {
@@ -30,6 +31,8 @@ const countTitle = (n: number) =>
   n <= counts.length ? `${counts[n - 1]} ${n === 1 ? "technology" : "technologies"}.` : "Our technologies.";
 
 export default async function TechnologyPage() {
+  // Hero from the Page Banners module ("technology"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("technology");
   const page = await getPage("technology");
   const techs = await getTechnologyCards();
 
@@ -37,10 +40,10 @@ export default async function TechnologyPage() {
     <>
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
-        image={{ src: "/images/pages/technology-overview-banner.webp", alt: "", position: "70% 50%" }}
+        image={banner.image ?? { src: "/images/pages/technology-overview-banner.webp", alt: "", position: "70% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Technology" }]}
-        title="Engineering that removes the problem, not just the symptom."
-        description="Two technologies, one idea: treat water the way nature does — with gravity, stone and bacteria — and let automation do the rest."
+        title={banner.heading ?? "Engineering that removes the problem, not just the symptom."}
+        description={banner.subheading ?? "Two technologies, one idea: treat water the way nature does — with gravity, stone and bacteria — and let automation do the rest."}
       />
 
       {techs.length > 0 && (

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PageHero } from "@/components/inner/PageHero";
+import type { BannerHero } from "@/lib/banners";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -7,10 +8,29 @@ export type LegalSection = { id: string; title: string; body: ReactNode };
  * Shared layout for Privacy, Terms and Cookie policy: compact navy banner,
  * a sticky contents list on desktop and readable 760px body copy.
  */
-export function LegalPage({ title, intro, updated, sections }: { title: string; intro: string; updated: string; sections: LegalSection[] }) {
+export function LegalPage({
+  title,
+  intro,
+  updated,
+  sections,
+  banner = {},
+}: {
+  title: string;
+  intro: string;
+  updated: string;
+  sections: LegalSection[];
+  /** Page banner from the CMS: photo (else a plain navy band), heading and subheading replace the built-in ones. */
+  banner?: BannerHero;
+}) {
   return (
     <>
-      <PageHero compact crumbs={[{ label: "Home", href: "/" }, { label: title }]} title={title} description={`${intro} Last updated ${updated}.`} />
+      <PageHero
+        compact
+        image={banner.image}
+        crumbs={[{ label: "Home", href: "/" }, { label: title }]}
+        title={banner.heading ?? title}
+        description={`${banner.subheading ?? intro} Last updated ${updated}.`}
+      />
       <section className="bg-white">
         <div className="container-x grid gap-12 py-16 md:py-24 lg:grid-cols-[280px_1fr] lg:gap-24">
           <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">

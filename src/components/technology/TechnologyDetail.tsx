@@ -1,7 +1,8 @@
 import { toImage, type ApiTechnologyDetail } from "@/lib/technologies";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
-import { CheckList, Placeholder, Split, SplitText, VideoPlaceholder, sectionY } from "@/components/inner/blocks";
+import { CheckList, Placeholder, Split, SplitText, sectionY } from "@/components/inner/blocks";
+import { VideoEmbed } from "@/components/product/VideoEmbed";
 import { CycleBand } from "@/components/technology/shared";
 import { ProductCards, type ProductCardData } from "@/components/product/ProductCards";
 import { RichText } from "@/components/ui/RichText";
@@ -11,18 +12,15 @@ import { Reveal } from "@/components/motion/Reveal";
 type LocalArt = {
   /** Used until the CMS has a banner. */
   hero: { src: string; alt: string; position?: string };
-  video: { src: string; label: string };
 };
 
 /** Imagery the API has no fields for, by slug. */
 const local: Record<string, LocalArt> = {
   "wastewater-treatment": {
     hero: { src: "/images/pages/technology-wastewater-hero.webp", alt: "", position: "60% 50%" },
-    video: { src: "/images/pages/technology-wastewater-video.webp", label: "MBR treatment explainer" },
   },
   "domestic-water-treatment": {
     hero: { src: "/images/pages/technology-banner.webp", alt: "", position: "60% 50%" },
-    video: { src: "/images/pages/technology-water-video.webp", label: "Gravity filtration explainer" },
   },
 };
 
@@ -56,6 +54,8 @@ export function TechnologyDetail({ tech, products }: { tech: ApiTechnologyDetail
   const introAccent = text(one?.title_part_one) ? text(one?.title_part_two) : undefined;
   const checks = (one?.text_boxes ?? []).map((t) => t.trim()).filter(Boolean);
   const description = text(one?.description);
+  const video = one?.video?.embed_url && one.video.thumbnail_url ? one.video : undefined;
+  const videoTitle = text(video?.title);
 
   const stats = (two?.stats ?? []).filter((s) => text(s.stats) || text(s.title));
   const bandTitle = twoLine(two?.title_part_one, two?.title_part_two);
@@ -75,7 +75,14 @@ export function TechnologyDetail({ tech, products }: { tech: ApiTechnologyDetail
         <Split
           id="how"
           label={tech.title}
-          media={art ? <VideoPlaceholder src={art.video.src} label={art.video.label} /> : <Placeholder label="Video to come" ratio="680/560" />}
+          media={
+            video ? (
+              // The admin's video title is printed on the frame, as in the design.
+              <VideoEmbed embedUrl={video.embed_url} thumbnail={video.thumbnail_url} title={videoTitle ?? tech.title} showLabel={!!videoTitle} ratio="680/560" />
+            ) : (
+              <Placeholder label="Video to come" ratio="680/560" />
+            )
+          }
         >
           <SplitText eyebrow={text(one?.tagline) ?? tech.title} title={introTitle} accent={introAccent} body={[]}>
             {description && <RichText html={description} />}

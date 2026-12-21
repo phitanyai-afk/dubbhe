@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
+import { getCaseStudyListing } from "@/lib/case-studies";
 import { api } from "@/lib/api";
 import { getPublishedProducts } from "@/lib/product-lines";
-import { getCaseStudyListing } from "@/lib/case-studies";
 
 /** `GET /applications` item (see the API's OpenAPI spec at /docs). */
 export type ApiApplication = {
@@ -22,7 +22,8 @@ export type ApplicationItem = {
   image?: { src: string; alt: string };
   /** Published products tagged with the application's sector. */
   systems: { name: string; href: string }[];
-  cta: { label: string; href: string };
+  /** "Read the case study", only when the application's sector has published case studies. */
+  cta?: { label: string; href: string };
 };
 
 async function fetchApplications(): Promise<ApiApplication[]> {
@@ -42,8 +43,8 @@ const slugify = (s: string) =>
 /**
  * Active applications for the Applications page; [] when none or the API is unreachable.
  * The API has no product or case-study links, so "typical systems" are the published
- * products tagged with the same sector, and the button opens that sector's first case
- * study, or the enquiry form when there is none.
+ * products tagged with the same sector. The button, shown only when case studies are assigned
+ * to the application's sector, opens the case-study listing filtered to that sector.
  */
 export async function getApplicationItems(): Promise<ApplicationItem[]> {
   let apps: ApiApplication[];
@@ -56,6 +57,8 @@ export async function getApplicationItems(): Promise<ApplicationItem[]> {
   if (!apps.length) return [];
 
   const [products, { items: caseStudies }] = await Promise.all([getPublishedProducts(), getCaseStudyListing()]);
+  // Sectors (lower-cased) that have at least one published case study.
+  const sectorsWithStudies = new Set(caseStudies.flatMap((cs) => (cs.category ? [cs.category.trim().toLowerCase()] : [])));
   const used = new Set<string>();
 
   return apps.map((a) => {
@@ -64,9 +67,7 @@ export async function getApplicationItems(): Promise<ApplicationItem[]> {
     if (used.has(id)) id = `${id}-${a.id}`;
     used.add(id);
 
-    const caseStudy = a.sector
-      ? caseStudies.find((cs) => cs.category?.toLowerCase() === a.sector!.title.trim().toLowerCase())
-      : undefined;
+    const sectorName = a.sector?.title.trim();
 
     return {
       id,
@@ -79,9 +80,11 @@ export async function getApplicationItems(): Promise<ApplicationItem[]> {
             .filter((p) => p.sectors.some((s) => s.id === a.sector!.id))
             .map((p) => ({ name: p.name, href: `/products/${p.slug}` }))
         : [],
-      cta: caseStudy
-        ? { label: "Read the case study", href: caseStudy.href }
-        : { label: "Talk to an expert", href: "/contact" },
+      // The listing selects the matching sector filter (see CaseStudyGrid).
+      cta:
+        sectorName && sectorsWithStudies.has(sectorName.toLowerCase())
+          ? { label: "Read the case study", href: `/case-studies?sector=${encodeURIComponent(sectorName)}` }
+          : undefined,
     };
   });
 }

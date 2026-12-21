@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import { api } from "@/lib/api";
 import { getProductDetail } from "@/lib/product-detail";
-import { productLines, richusLogo, shade, type Product, type ProductLine } from "@/lib/content";
+import { productLines, shade, type Product, type ProductLine } from "@/lib/content";
 import type { ProductCardData } from "@/components/product/ProductCards";
 
 export type ProductFamilyKey = "dubhe_merak" | "dubhe_richus";
@@ -15,6 +15,8 @@ export type ApiProduct = {
   short_description: string | null;
   banner_url: string | null;
   image: { url: string; alt: string } | null;
+  /** Product logo (not in the OpenAPI spec; an image object like `image`, or a bare URL). */
+  logo?: { url: string; alt?: string | null } | string | null;
   sort_order: number;
   /** The technology the product is built on. */
   technology: { id: number; slug: string; title: string } | null;
@@ -53,10 +55,18 @@ const localBySlug = new Map(productLines.flatMap((l) => l.products).map((p) => [
 
 /**
  * The API decides which products show, their order, name, copy, image and features.
- * Art direction the API has no fields for (logo, gradient, overlay, focal points)
+ * Art direction the API has no fields for (gradient, overlay, focal points)
  * comes from the matching local entry by slug, when there is one. Product copy never
  * falls back to local text: what the admin leaves empty stays empty.
  */
+/** The product's CMS logo; undefined when none is uploaded (the name is shown instead). */
+function toLogo(p: ApiProduct): Product["logo"] {
+  const url = typeof p.logo === "string" ? p.logo : p.logo?.url;
+  if (!url?.trim()) return undefined;
+  const alt = typeof p.logo === "object" && p.logo?.alt?.trim();
+  return { src: url.trim(), alt: alt || p.name };
+}
+
 function toProduct(p: ApiProduct, features: string[]): Product {
   const local = localBySlug.get(p.slug);
   const apiImage = p.image?.url ?? p.banner_url;
@@ -67,8 +77,7 @@ function toProduct(p: ApiProduct, features: string[]): Product {
     href: `/products/${p.slug}`,
     description: p.short_description?.trim() ?? "",
     features,
-    logo: local?.logo ?? (p.family.key === "dubhe_richus" ? richusLogo : undefined),
-    showName: local ? local.showName : true,
+    logo: toLogo(p),
     align: local?.align,
     gradient: local?.gradient ?? shade,
     // A CMS image replaces the local one; local focal points / overlay only fit the local photo.

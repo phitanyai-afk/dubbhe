@@ -108,9 +108,8 @@ export const stats: Stat[] = [
 export type Product = {
   slug: string;
   name: string;
-  /** Without a logo the product name is shown as the heading. */
-  logo?: { src: string; width: number; height: number; chip?: boolean };
-  showName?: boolean;
+  /** The product's logo from the CMS; without one the product name is shown as the heading. */
+  logo?: { src: string; alt: string };
   description: string;
   /** Key features (titles from the product's CMS `features`); none when the admin has assigned none. */
   features: string[];
@@ -134,10 +133,9 @@ export type ProductLine = {
 export const shade =
   "linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%), linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.6) 42%, rgba(0,0,0,0) 72%)";
 
-export const richusLogo ={ src: "/images/logo-dubhe-richus.png", width: 291, height: 28, chip: true };
 
 /** Art direction for a product the API has no fields for; its copy and features come from the CMS. */
-export type ProductArt = Omit<Product, "description" | "features">;
+export type ProductArt = Omit<Product, "description" | "features" | "logo">;
 
 /**
  * Product line headings plus per-product art direction, matched to API products by slug
@@ -154,7 +152,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
       {
         slug: "bayaweaver",
         name: "Bayaweaver",
-        logo: { src: "/images/logo-bayaweaver.svg", width: 342, height: 44 },
         href: "/products/bayaweaver",
         image: { src: "/images/bayaweaver.webp", alt: "Bayaweaver treatment unit installed in a sunlit apartment interior", mobilePosition: "82% 50%" },
         gradient: shade,
@@ -163,7 +160,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
         slug: "tusker-gold",
         href: "/products/tusker-gold",
         name: "Tusker Gold",
-        logo: { src: "/images/logo-tusker-gold.svg", width: 290, height: 52 },
         image: { src: "/images/tusker-gold-2026.webp", alt: "Tusker Gold 1724 membrane bioreactor unit standing in still water under a spotlight", mobilePosition: "66% 50%" },
         gradient: "linear-gradient(90deg, rgba(0,0,0,0.88) 3.19%, rgba(0,0,0,0) 65.84%)",
       },
@@ -171,7 +167,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
         slug: "narwhal-steller",
         href: "/products/narwhal-steller",
         name: "Narwhal Steller",
-        logo: { src: "/images/logo-narwhal-steller.svg", width: 328, height: 52 },
         image: { src: "/images/narwhal-steller-bg.webp", alt: "", position: "50% 71%" },
         overlay: { src: "/images/narwhal-steller-product.webp", alt: "Narwhal Steller effluent treatment plant" },
         gradient: shade,
@@ -189,8 +184,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
         slug: "medium",
         href: "/products/medium",
         name: "Medium",
-        showName: true,
-        logo: richusLogo,
         image: { src: "/images/richus-medium.webp", alt: "Dubhe Richus Medium twin-cylinder filter in a black frame against a sunlit wall", mobilePosition: "88% 50%" },
         gradient: shade,
       },
@@ -198,8 +191,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
         slug: "standard",
         href: "/products/standard",
         name: "Standard",
-        showName: true,
-        logo: richusLogo,
         image: { src: "/images/richus-standard.webp", alt: "Twin-cylinder Dubhe Richus Standard filter against a sunlit garden wall", mobilePosition: "88% 50%" },
         // Text sits left: the new photo places the unit on the right.
         gradient: shade,
@@ -208,8 +199,6 @@ export const productLines: (Omit<ProductLine, "products"> & { products: ProductA
         slug: "commercial",
         href: "/products/commercial",
         name: "Commercial",
-        showName: true,
-        logo: richusLogo,
         image: { src: "/images/commercial-2026.webp", alt: "Dubhe Richus Commercial multi-cylinder system against a sunlit wall", mobilePosition: "85% 50%" },
         gradient: shade,
       },

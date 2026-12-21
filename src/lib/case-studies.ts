@@ -156,6 +156,18 @@ export async function getCaseStudyCards(limit: number): Promise<CaseStudyCardDat
   }
 }
 
+/** Details of each case study (cached), null where one fails to load. */
+function getDetails(all: ApiCaseStudy[]): Promise<(ApiCaseStudyDetail | null)[]> {
+  return Promise.all(
+    all.map((cs) =>
+      getCaseStudyDetail(cs.slug).catch((err) => {
+        console.error(`Failed to load case study "${cs.slug}"`, err);
+        return null;
+      }),
+    ),
+  );
+}
+
 /**
  * Case studies whose installed systems include the product (first `limit`, in display order).
  * The listing doesn't say which products were installed, so each study's details are read
@@ -164,14 +176,7 @@ export async function getCaseStudyCards(limit: number): Promise<CaseStudyCardDat
 export async function getCaseStudyCardsForProduct(productSlug: string, limit: number): Promise<CaseStudyCardData[]> {
   try {
     const all = await fetchCaseStudies();
-    const details = await Promise.all(
-      all.map((cs) =>
-        getCaseStudyDetail(cs.slug).catch((err) => {
-          console.error(`Failed to load case study "${cs.slug}"`, err);
-          return null;
-        }),
-      ),
-    );
+    const details = await getDetails(all);
     return all
       .filter((_, i) => details[i]?.systems_installed?.some((s) => s.slug === productSlug))
       .slice(0, limit)
@@ -183,12 +188,19 @@ export async function getCaseStudyCardsForProduct(productSlug: string, limit: nu
 }
 
 /**
- * Every published case study for the listing page, plus the sectors to filter by
- * (in order of first appearance). Empty when none or the API is unreachable.
+ * Every published case study for the listing page, with its installed products (names, from
+ * its details' `systems_installed`; none when that fails to load), plus the sectors to filter
+ * by (in order of first appearance). Empty when none or the API is unreachable.
  */
 export async function getCaseStudyListing(): Promise<{ items: ListedCaseStudy[]; filters: string[] }> {
   try {
-    const items = (await fetchCaseStudies()).map((cs) => ({ ...toCard(cs), category: sectorTitle(cs.sector) }));
+    const all = await fetchCaseStudies();
+    const details = await getDetails(all);
+    const items = all.map((cs, i) => ({
+      ...toCard(cs),
+      category: sectorTitle(cs.sector),
+      products: (details[i]?.systems_installed ?? []).map((s) => s.name?.trim()).filter((n): n is string => !!n),
+    }));
     const filters = [...new Set(items.flatMap((i) => (i.category ? [i.category] : [])))];
     return { items, filters };
   } catch (err) {

@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { api, ApiError } from "@/lib/api";
 import type { ApiSeo } from "@/lib/seo";
+import type { YoutubeVideo } from "@/lib/product-detail";
 
 /** `GET /technologies` item (not in the API's OpenAPI spec yet; shape taken from the live API). */
 export type ApiTechnology = {
@@ -32,6 +33,8 @@ export type ApiTechnologyDetail = ApiTechnology & {
     title_part_one: string | null;
     title_part_two: string | null;
     description: string | null;
+    /** YouTube video beside the intro. `title`: the admin's video title (not sent by the API yet). */
+    video?: (YoutubeVideo & { title?: string | null }) | null;
     text_boxes: string[] | null;
   } | null;
   section_two?: {

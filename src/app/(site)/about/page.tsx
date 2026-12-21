@@ -12,6 +12,7 @@ import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { MediaFrame } from "@/components/motion/MediaFrame";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getBannerHero } from "@/lib/banners";
 
 const fallbackDescription =
   "Since 1993, Dubhe has built gravity-powered domestic water systems and fully automatic wastewater plants — one company, two divisions, one standard.";
@@ -81,6 +82,8 @@ const builtInLeaders: { name: string; title: string; body: string; image?: { src
 ];
 
 export default async function AboutPage() {
+  // Hero from the Page Banners module ("about-us"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("about-us");
   const [page, products] = await Promise.all([getPage("about-us"), getPublishedProducts()]);
   const about = page?.about;
 
@@ -106,10 +109,10 @@ export default async function AboutPage() {
     <>
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
-        image={{ src: "/images/pages/about-hero.webp", alt: "" }}
+        image={banner.image ?? { src: "/images/pages/about-hero.webp", alt: "" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
-        title="Three decades of making water simple."
-        description="From a single domestic-water line in 1993 to a two-division water treatment company — built on technology that removes the problem, not just the symptom."
+        title={banner.heading ?? "Three decades of making water simple."}
+        description={banner.subheading ?? "From a single domestic-water line in 1993 to a two-division water treatment company — built on technology that removes the problem, not just the symptom."}
       />
 
       <Split

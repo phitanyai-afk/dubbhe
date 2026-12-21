@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { CaseStudyCard, type CaseStudyCardData } from "@/components/ui/CaseStudyCard";
@@ -14,6 +14,15 @@ export function CaseStudyGrid({ items, filters }: { items: readonly ListedCaseSt
   const shown = active === "All" ? items : items.filter((i) => i.category === active);
   const listRef = useRef<HTMLDivElement>(null);
   const firstRun = useRef(true);
+
+  // `?sector=Hotels%20%26%20resorts` (from the Applications page) opens with that filter applied.
+  // Read in the browser so the page stays statically rendered.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("sector")?.trim().toLowerCase();
+    const match = wanted && filters.find((f) => f.trim().toLowerCase() === wanted);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
+    if (match) setActive(match);
+  }, [filters]);
 
   // Re-stagger the cards whenever the filter changes (the first paint is handled by the page's Reveal).
   useGSAP(

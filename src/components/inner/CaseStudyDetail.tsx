@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { pickImage, type ApiCaseStudyDetail, type ApiCaseStudyStep } from "@/lib/case-studies";
+import { pickImage, sectorTitle, type ApiCaseStudyDetail, type ApiCaseStudyStep } from "@/lib/case-studies";
 import type { ApiProduct } from "@/lib/product-lines";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
@@ -35,7 +35,8 @@ const hasStep = (s: ApiCaseStudyStep | undefined): s is NonNullable<ApiCaseStudy
 export function CaseStudyDetail({ cs, products }: { cs: ApiCaseStudyDetail; products: readonly ApiProduct[] }) {
   const systems = cs.systems_installed ?? [];
   const facts = [
-    ["Location", cs.location],
+    // "Sector · Location" in one row, as in the design ("Hotel · Kochi, Keralam").
+    ["Client", [cs.location?.trim(), sectorTitle(cs.sector) ].filter(Boolean).join(" · ")],
     ["Systems installed", systems.map((s) => s.name).join(" + ")],
     ["Install time", cs.install_time],
     ["Disruption", cs.disruption],

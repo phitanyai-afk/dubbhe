@@ -68,31 +68,25 @@ function ProductBlock({ product, index, total }: { product: Product; index: numb
       >
         <div data-product-content className={clsx("flex max-w-[560px] flex-col items-start gap-6", right && "lg:items-end")}>
           <div className="flex flex-col gap-3">
-            {product.logo?.chip ? (
-              <span className="w-fit rounded-md bg-white/92 px-3.5 py-2.5 md:self-auto">
+            {/* CMS logos come in any size: fit them to a fixed-height slot, aligned with the copy. */}
+            {product.logo && (
+              <span className="relative block h-11 w-[min(342px,80vw)] sm:h-[52px]">
                 <Image
                   src={product.logo.src}
-                  alt="Dubhe Richus"
-                  width={product.logo.width}
-                  height={product.logo.height}
-                  className="h-auto w-[220px] sm:w-[291px]"
+                  alt={product.logo.alt}
+                  fill
+                  sizes="342px"
+                  // SVG logos load as-is: the optimizer rejects SVG, and as an <img> it can't run scripts.
+                  unoptimized={/\.svg($|\?)/i.test(product.logo.src)}
+                  className={clsx("object-contain object-left", right && "lg:object-right")}
                 />
               </span>
-            ) : product.logo ? (
-              <Image
-                src={product.logo.src}
-                alt={product.name}
-                width={product.logo.width}
-                height={product.logo.height}
-                className="h-auto"
-                style={{ width: `min(${product.logo.width}px, 80vw)` }}
-              />
-            ) : null}
+            )}
             <h3
               id={`${product.slug}-title`}
               className={clsx(
                 "font-display text-[clamp(2.25rem,1.6rem+1.6vw,3rem)] leading-[1.08] font-normal",
-                product.logo && !product.showName && "sr-only",
+                product.logo && "sr-only",
               )}
             >
               {product.name}

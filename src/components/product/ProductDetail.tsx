@@ -117,7 +117,14 @@ export function ProductDetail({
           className="bg-mist"
           media={
             ov.video ? (
-              <VideoEmbed embedUrl={ov.video.embed_url} thumbnail={ov.video.thumbnail_url} title={ov.video.title ?? p.name} ratio="680/520" />
+              // The admin's video title is printed on the frame, as in the design.
+              <VideoEmbed
+                embedUrl={ov.video.embed_url}
+                thumbnail={ov.video.thumbnail_url}
+                title={ov.video.title?.trim() || p.name}
+                showLabel={!!ov.video.title?.trim()}
+                ratio="680/520"
+              />
             ) : overviewImage ? (
               <Photo src={overviewImage.url} alt={overviewImage.alt} ratio="680/520" />
             ) : (

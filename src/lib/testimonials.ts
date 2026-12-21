@@ -14,11 +14,9 @@ export type ApiTestimonial = {
     byline: string | null;
     photo: { url: string; alt: string } | null;
   };
-  /**
-   * Customer's brand logo and star rating (1–5). Not in the API yet: the names are the ones
-   * asked of the backend; until it sends them, cards show neither.
-   */
-  logo?: { url: string; alt: string | null } | null;
+  /** Customer's brand logo. */
+  brand?: { url: string; alt: string | null } | null;
+  /** Star rating, 1–5. */
   rating?: number | null;
   sort_order: number;
 };
@@ -42,12 +40,22 @@ const toRating = (r: number | null | undefined) => {
   return n >= 1 && n <= 5 ? n : undefined;
 };
 
-const toCard = ({ quote, author, logo, rating }: ApiTestimonial): Testimonial => ({
+/**
+ * Alt text for the brand logo. The CMS fills a logo's alt with the author's name, which
+ * would misname the brand, so that falls back to the organisation (or none: the byline
+ * next to it already names the company).
+ */
+function brandAlt(brand: NonNullable<ApiTestimonial["brand"]>, author: ApiTestimonial["author"]): string {
+  const alt = brand.alt?.trim();
+  return alt && alt !== author.name.trim() ? alt : (author.organisation?.trim() ?? "");
+}
+
+const toCard = ({ quote, author, brand, rating }: ApiTestimonial): Testimonial => ({
   quote: quoted(quote),
   name: author.name,
   role: author.byline || [author.title, author.organisation].filter(Boolean).join(", ") || undefined,
   photo: author.photo?.url,
-  logo: logo?.url ? { src: logo.url, alt: logo.alt || author.organisation || "" } : undefined,
+  logo: brand?.url ? { src: brand.url, alt: brandAlt(brand, author) } : undefined,
   rating: toRating(rating),
 });
 

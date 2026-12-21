@@ -4,6 +4,7 @@ import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
 import { staticMetadata } from "@/lib/seo";
+import { getBannerHero } from "@/lib/banners";
 
 export const metadata: Metadata = staticMetadata("/cookie-policy", {
   title: "Cookie Policy",
@@ -76,6 +77,8 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function CookiePolicyPage() {
-  return <LegalPage title="Cookie Policy" intro="Which cookies we use and how to change your choice." updated="4 December 2026" sections={sections} />;
+export default async function CookiePolicyPage() {
+  // Hero from the Page Banners module ("cookie-policy"); built-in heading and a plain navy band where it has none.
+  const banner = await getBannerHero("cookie-policy");
+  return <LegalPage banner={banner} title="Cookie Policy" intro="Which cookies we use and how to change your choice." updated="4 December 2026" sections={sections} />;
 }

@@ -4,6 +4,7 @@ import { company } from "@/lib/content";
 import { EmailLink, AddressText } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { staticMetadata } from "@/lib/seo";
+import { getBannerHero } from "@/lib/banners";
 
 export const metadata: Metadata = staticMetadata("/privacy", {
   title: "Privacy Policy",
@@ -130,6 +131,8 @@ const sections: LegalSection[] = [
   { id: "changes", title: "Changes to this notice", body: <p>We will update the date at the top of this page when this notice changes, and highlight significant changes on the website.</p> },
 ];
 
-export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" intro="How we collect, use and protect your personal data." updated="4 December 2026" sections={sections} />;
+export default async function PrivacyPage() {
+  // Hero from the Page Banners module ("privacy-policy"); built-in heading and a plain navy band where it has none.
+  const banner = await getBannerHero("privacy-policy");
+  return <LegalPage banner={banner} title="Privacy Policy" intro="How we collect, use and protect your personal data." updated="4 December 2026" sections={sections} />;
 }

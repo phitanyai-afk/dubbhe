@@ -15,11 +15,14 @@ export function VideoEmbed({
   title,
   ratio = "16/9",
   sizes = "(min-width: 1024px) 680px, 100vw",
+  showLabel = false,
   className,
 }: {
   embedUrl: string;
   thumbnail: string;
   title: string;
+  /** Print `title` on the still frame, bottom left (the design's video label). */
+  showLabel?: boolean;
   ratio?: string;
   sizes?: string;
   className?: string;
@@ -58,6 +61,9 @@ export function VideoEmbed({
                 </svg>
               </span>
             </span>
+            {showLabel && (
+              <p className="absolute bottom-6 left-6 font-sans text-sm leading-5 tracking-[1px] text-white sm:bottom-8 sm:left-8">{title}</p>
+            )}
           </>
         }
       >

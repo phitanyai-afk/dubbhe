@@ -4,6 +4,7 @@ import { company } from "@/lib/content";
 import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { staticMetadata } from "@/lib/seo";
+import { getBannerHero } from "@/lib/banners";
 
 export const metadata: Metadata = staticMetadata("/terms", {
   title: "Terms of Use",
@@ -78,6 +79,8 @@ const sections: LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
-  return <LegalPage title="Terms of Use" intro="The terms that apply when you use this website." updated="4 December 2026" sections={sections} />;
+export default async function TermsPage() {
+  // Hero from the Page Banners module ("terms-and-conditions"); built-in heading and a plain navy band where it has none.
+  const banner = await getBannerHero("terms-and-conditions");
+  return <LegalPage banner={banner} title="Terms of Use" intro="The terms that apply when you use this website." updated="4 December 2026" sections={sections} />;
 }

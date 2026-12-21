@@ -9,6 +9,7 @@ import { CaseStudyGrid } from "@/components/inner/CaseStudyGrid";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
+import { getBannerHero } from "@/lib/banners";
 
 /** Used when the CMS page has no SEO (or the API is unreachable). */
 const fallbackMeta = {
@@ -23,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CaseStudiesPage() {
+  // Hero from the Page Banners module ("case-studies"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("case-studies");
   const page = await getPage("case-studies");
   const [{ items, filters }, testimonials] = await Promise.all([getCaseStudyListing(), getTestimonialCards(3)]);
 
@@ -31,10 +34,10 @@ export default async function CaseStudiesPage() {
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         compact
-        image={{ src: "/images/pages/case-studies-banner.webp", alt: "", position: "60% 50%" }}
+        image={banner.image ?? { src: "/images/pages/case-studies-banner.webp", alt: "", position: "60% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Case studies" }]}
-        title="Real installs, structured the same way every time."
-        description="Every case study follows the same four steps — the problem, the solution we proposed, how it was installed, and what changed."
+        title={banner.heading ?? "Real installs, structured the same way every time."}
+        description={banner.subheading ?? "Every case study follows the same four steps — the problem, the solution we proposed, how it was installed, and what changed."}
       />
 
       <section aria-label="All case studies" className="bg-white">

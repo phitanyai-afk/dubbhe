@@ -5,6 +5,7 @@ import Image from "next/image";
 import clsx from "clsx";
 import type { Product, ProductLine as ProductLineData } from "@/lib/content";
 import { getProductLines } from "@/lib/product-lines";
+import { getBannerHero } from "@/lib/banners";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { Chip } from "@/components/inner/blocks";
@@ -32,25 +33,14 @@ type Family = {
   description: string;
   /** Unit for the product-count chip, e.g. "system" → "3 systems". */
   countNoun: string;
-  chips: string[];
-  /** Hand-cropped thumbnails by product slug, used when the CMS has no image for the product. */
-  thumbs: Record<string, { src: string; position?: string }>;
   tone: "white" | "mist";
 };
 
-type Thumb = { src: string; alt: string; position?: string };
-
-/** Up to three product photos for the family intro, in the API's product order. */
-function thumbsFor(f: Family, products: Product[]): Thumb[] {
+/** Up to three CMS product photos for the family intro, in the API's product order. */
+function thumbsFor(products: Product[]): { src: string; alt: string }[] {
   return products
-    .map((p): Thumb | null => {
-      // Absolute URLs are CMS images; local paths are the full-bleed fallback photos, which have a cropped thumb.
-      if (/^https?:/.test(p.image.src)) return { src: p.image.src, alt: p.name };
-      const local = f.thumbs[p.slug];
-      if (local) return { ...local, alt: p.name };
-      return p.image.src ? { src: p.image.src, alt: p.name } : null;
-    })
-    .filter((t): t is Thumb => t !== null)
+    .filter((p) => /^https?:/.test(p.image.src)) // CMS images only, no local stand-ins
+    .map((p) => ({ src: p.image.src, alt: p.image.alt || p.name }))
     .slice(0, 3);
 }
 
@@ -63,12 +53,6 @@ const families: Family[] = [
     description:
       "Fully automatic, AI-assisted sewage and effluent treatment plants — compact and built for commercial sites, from apartments to factories.",
     countNoun: "system",
-    chips: ["Fully automatic", "Customised to each site"],
-    thumbs: {
-      bayaweaver: { src: "/images/products/thumb-bayaweaver.webp" },
-      "tusker-gold": { src: "/images/products/thumb-tusker-gold.webp" },
-      "narwhal-steller": { src: "/images/products/thumb-narwhal-steller.webp" },
-    },
     tone: "white",
   },
   {
@@ -79,21 +63,14 @@ const families: Family[] = [
     description:
       "Gravity-powered domestic water systems with no added chemicals — trusted in homes, hotels and hospitals for over three decades. No electricity, minimal maintenance.",
     countNoun: "model",
-    chips: ["No electricity", "No added chemicals"],
-    thumbs: {
-      medium: { src: "/images/products/thumb-medium.webp" },
-      standard: { src: "/images/richus-standard.webp", position: "72% 50%" },
-      commercial: { src: "/images/products/thumb-commercial.webp" },
-    },
     tone: "mist",
   },
 ];
 
-/** Family intro: logo, two-tone title, description, chips and three product photos. */
+/** Family intro: logo, two-tone title, description, product count and up to three product photos. */
 function FamilyIntro({ f, line }: { f: Family; line: ProductLineData }) {
   const count = line.products.length;
-  const chips = [`${count} ${f.countNoun}${count === 1 ? "" : "s"}`, ...f.chips];
-  const images = thumbsFor(f, line.products);
+  const images = thumbsFor(line.products);
 
   return (
     <section id={f.id} aria-labelledby={`${f.id}-title`} className={clsx("scroll-mt-20", f.tone === "mist" ? "bg-mist" : "bg-white")}>
@@ -113,37 +90,41 @@ function FamilyIntro({ f, line }: { f: Family; line: ProductLineData }) {
             {f.description}
           </p>
           <div data-reveal className="flex flex-wrap gap-2">
-            {chips.map((c) => (
-              <Chip key={c}>{c}</Chip>
-            ))}
+            <Chip>{`${count} ${f.countNoun}${count === 1 ? "" : "s"}`}</Chip>
           </div>
         </div>
-        <ul className="grid grid-cols-3 gap-3 sm:gap-4">
-          {images.map((img) => (
-            <li key={img.src} data-reveal>
-              <MediaFrame parallax={false} className="aspect-[229/280]">
-                <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 230px, 33vw" className="object-cover" style={{ objectPosition: img.position ?? "50% 50%" }} />
-              </MediaFrame>
-            </li>
-          ))}
-        </ul>
+        {images.length > 0 && (
+          <ul className="grid grid-cols-3 gap-3 sm:gap-4">
+            {images.map((img) => (
+              <li key={img.src} data-reveal>
+                <MediaFrame parallax={false} className="aspect-[229/280]">
+                  <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1024px) 230px, 33vw" className="object-cover" />
+                </MediaFrame>
+              </li>
+            ))}
+          </ul>
+        )}
       </Reveal>
     </section>
   );
 }
 
 export default async function ProductsPage() {
-  const page = await getPage("products");
-  const productLines = await getProductLines();
+  const [page, productLines, banner] = await Promise.all([
+    getPage("products"),
+    getProductLines(),
+    // Hero from the Page Banners module ("products"); built-in image / heading / subheading where it has none.
+    getBannerHero("products"),
+  ]);
 
   return (
     <>
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
-        image={{ src: "/images/pages/products-banner.webp", alt: "", position: "58% 50%" }}
+        image={banner.image ?? { src: "/images/pages/products-banner.webp", alt: "", position: "58% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
-        title="The full line-up."
-        description="Fully automatic wastewater plants and gravity-powered domestic water systems — each sized to the site it serves."
+        title={banner.heading ?? "The full line-up."}
+        description={banner.subheading ?? "Fully automatic wastewater plants and gravity-powered domestic water systems — each sized to the site it serves."}
       />
 
       {/* Only families with published products appear. */}

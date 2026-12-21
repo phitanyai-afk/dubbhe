@@ -12,6 +12,7 @@ import { SocialLinks } from "@/components/ui/SocialLinks";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getBannerHero } from "@/lib/banners";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ phoneDisplay }, page] = await Promise.all([getSiteSettings(), getPage("contact")]);
@@ -25,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const label = "font-sans text-xs leading-4 font-semibold tracking-[1.5px] text-brand uppercase";
 
 export default async function ContactPage() {
+  // Hero from the Page Banners module ("contact"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("contact");
   const [contact, page] = await Promise.all([getSiteSettings(), getPage("contact")]);
   const content = page?.content?.trim();
 
@@ -33,12 +36,13 @@ export default async function ContactPage() {
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
         compact
-        image={{ src: "/images/pages/technology-banner.webp", alt: "", position: "60% 50%" }}
+        image={banner.image ?? { src: "/images/pages/technology-banner.webp", alt: "", position: "60% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
-        title="Tell us what you're solving for."
+        title={banner.heading ?? "Tell us what you're solving for."}
         description={
-          page?.excerpt?.trim() ||
-          "Private commercial enquiries — hospitals, hotels, small businesses or anything else. Get a response within one business day."
+          banner.subheading ??
+          (page?.excerpt?.trim() ||
+            "Private commercial enquiries — hospitals, hotels, small businesses or anything else. Get a response within one business day.")
         }
       />
 

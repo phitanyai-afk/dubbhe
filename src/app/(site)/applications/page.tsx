@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { RichText } from "@/components/ui/RichText";
 import { Reveal } from "@/components/motion/Reveal";
+import { getBannerHero } from "@/lib/banners";
 
 /** Used when the CMS page has no SEO (or the API is unreachable). */
 const fallbackMeta = {
@@ -35,6 +36,8 @@ function countTitle(n: number): [string, string] {
 }
 
 export default async function ApplicationsPage() {
+  // Hero from the Page Banners module ("applications"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("applications");
   const page = await getPage("applications");
   const [applications, sectors] = await Promise.all([getApplicationItems(), getIndustryItems()]);
   const [titleA, titleB] = countTitle(applications.length);
@@ -43,10 +46,10 @@ export default async function ApplicationsPage() {
     <>
       <JsonLd data={page?.seo?.json_ld} />
       <PageHero
-        image={{ src: "/images/pages/applications-banner.webp", alt: "", position: "55% 50%" }}
+        image={banner.image ?? { src: "/images/pages/applications-banner.webp", alt: "", position: "55% 50%" }}
         crumbs={[{ label: "Home", href: "/" }, { label: "Applications" }]}
-        title="Built around the problem you're solving."
-        description="Hospitals, hotels, businesses and campuses each ask something different of their water. Here's how we answer each one."
+        title={banner.heading ?? "Built around the problem you're solving."}
+        description={banner.subheading ?? "Hospitals, hotels, businesses and campuses each ask something different of their water. Here's how we answer each one."}
       />
 
       {applications.length > 0 && (
@@ -100,11 +103,13 @@ export default async function ApplicationsPage() {
               </div>
             </div>
           )}
-          <div data-reveal className="pt-1">
-            <Button variant="outline" href={a.cta.href} data-enquire={a.cta.href === "/contact" ? "" : undefined}>
-              {a.cta.label}
-            </Button>
-          </div>
+          {a.cta && (
+            <div data-reveal className="pt-1">
+              <Button variant="outline" href={a.cta.href}>
+                {a.cta.label}
+              </Button>
+            </div>
+          )}
         </Split>
       ))}
 

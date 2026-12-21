@@ -1,18 +1,12 @@
 import { cacheLife } from "next/cache";
 import { api } from "@/lib/api";
 
-export type BannerPageKey =
-  | "home"
-  | "waste_water_treatment"
-  | "water_treatment"
-  | "products"
-  | "applications"
-  | "case_studies"
-  | "contact";
+/** A page's slug in the CMS Pages module (`/pages`), e.g. "home", "about-us", "privacy-policy". */
+export type BannerPageKey = string;
 
 export type PageBanner = {
   id: number;
-  page: { key: BannerPageKey; label: string };
+  page: { key: BannerPageKey; label: string; path?: string };
   heading: string;
   subheading: string | null;
   image: { url: string; alt: string };
@@ -37,4 +31,27 @@ export async function getPageBanners(page: BannerPageKey): Promise<PageBanner[]>
     console.error(`Failed to load "${page}" banners`, err);
     return [];
   }
+}
+
+export type BannerHero = {
+  /** Banner photo (decorative: it sits behind the page title, so empty alt). */
+  image?: { src: string; alt: string };
+  heading?: string;
+  subheading?: string;
+};
+
+/**
+ * A CMS page's hero from the Page Banners module (keyed by the page's CMS slug): image,
+ * heading and subheading, each undefined when not set, so pages fall back to their
+ * built-in hero field by field. All undefined when the page has no banner.
+ */
+export async function getBannerHero(slug: BannerPageKey): Promise<BannerHero> {
+  const [banner] = await getPageBanners(slug);
+  if (!banner) return {};
+  const url = banner.image?.url?.trim();
+  return {
+    image: url ? { src: url, alt: "" } : undefined,
+    heading: banner.heading?.trim() || undefined,
+    subheading: banner.subheading?.trim() || undefined,
+  };
 }
