@@ -77,7 +77,11 @@ function toProduct(p: ApiProduct, features: string[]): Product {
     href: `/products/${p.slug}`,
     description: p.short_description?.trim() ?? "",
     features,
-    logo: toLogo(p),
+    // Dubhe Richus logos sit on a white chip, with the model name still shown (per the design).
+    logo: (() => {
+      const logo = toLogo(p);
+      return logo && p.family.key === "dubhe_richus" ? { ...logo, chip: true } : logo;
+    })(),
     align: local?.align,
     gradient: local?.gradient ?? shade,
     // A CMS image replaces the local one; local focal points / overlay only fit the local photo.

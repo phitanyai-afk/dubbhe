@@ -108,8 +108,11 @@ export const stats: Stat[] = [
 export type Product = {
   slug: string;
   name: string;
-  /** The product's logo from the CMS; without one the product name is shown as the heading. */
-  logo?: { src: string; alt: string };
+  /**
+   * The product's logo from the CMS; without one the product name is shown as the heading.
+   * `chip`: show it on a white chip with the product name kept visible (Dubhe Richus).
+   */
+  logo?: { src: string; alt: string; chip?: boolean };
   description: string;
   /** Key features (titles from the product's CMS `features`); none when the admin has assigned none. */
   features: string[];
