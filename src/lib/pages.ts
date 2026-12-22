@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { seoMetadata, type ApiSeo } from "@/lib/seo";
 
 type Img = { url: string; alt: string };
@@ -18,6 +18,10 @@ export type ApiAbout = {
 export type ApiPageDetail = {
   id: number;
   slug: string;
+  /** Frontend route, e.g. "/about-us"; custom pages live at "/{slug}". */
+  path?: string;
+  /** True for the fixed navigation pages; false for custom pages added in the admin. */
+  is_system?: boolean;
   title: string;
   excerpt: string | null;
   /** Sanitised HTML. */
@@ -56,6 +60,41 @@ export function pageMetadata(
   fallback: { path: string; title?: string; description?: string },
 ): Metadata {
   return seoMetadata(page?.seo, { ...fallback, contentTitle: page?.title, type: "website" });
+}
+
+/** `GET /pages` item. */
+type ApiPageSummary = Pick<ApiPageDetail, "id" | "slug" | "path" | "is_system" | "title" | "excerpt">;
+
+async function fetchPages(): Promise<ApiPageSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  const { data } = await api<{ data: ApiPageSummary[] }>("pages");
+  return data;
+}
+
+/** Slugs of the published custom pages (added in the admin); [] when none or the API is unreachable. */
+export async function getCustomPageSlugs(): Promise<string[]> {
+  try {
+    return (await fetchPages()).filter((p) => p.is_system === false).map((p) => p.slug);
+  } catch (err) {
+    console.error("Failed to load pages", err);
+    return [];
+  }
+}
+
+/**
+ * A published custom page, or null when the API doesn't know the slug or it is a system page
+ * (those have their own routes). Other failures throw, so a revalidation during an API outage
+ * keeps the last good page instead of caching a 404.
+ */
+export async function getCustomPage(slug: string): Promise<ApiPageDetail | null> {
+  try {
+    const page = await fetchPage(slug);
+    return page.is_system === false ? page : null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
 }
 
 /** Plain-text CMS field → paragraphs. */
