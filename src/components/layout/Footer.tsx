@@ -94,7 +94,7 @@ export async function Footer() {
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {footer.legal.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="transition-colors hover:text-white">
+                  <Link href={l.href} {...(l.newTab && { target: "_blank", rel: "noopener noreferrer" })} className="transition-colors hover:text-white">
                     {l.label}
                   </Link>
                 </li>

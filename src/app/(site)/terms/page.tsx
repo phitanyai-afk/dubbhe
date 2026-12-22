@@ -73,7 +73,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We may update these terms; the date above shows the latest version. Questions: <EmailLink />. See also our{" "}
-        <Link href="/privacy">Privacy Policy</Link>.
+        <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
       </p>
     ),
   },

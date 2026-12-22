@@ -72,11 +72,11 @@ export function Consent({ id }: { id: string }) {
         <input id={id} name="consent" type="checkbox" required className="mt-0.5 size-[18px] shrink-0 accent-brand" />
         <span>
           I agree to the{" "}
-          <Link href="/terms" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
+          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
             Terms of Use
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
             Privacy Policy
           </Link>
           .

@@ -43,7 +43,10 @@ export async function PostPage({ kind, slug }: { kind: PostKind; slug: string })
   const [found, all] = await Promise.all([getPost(kind, slug), getPosts(kind)]);
   if (!found) notFound();
   const section = SECTIONS[kind];
-  const related = all.filter((p) => p.slug !== slug).slice(0, 3);
+  // More posts: same category (news type / blog category) first, then the newest others.
+  const others = all.filter((p) => p.slug !== slug);
+  const category = found.post.category;
+  const related = [...others.filter((p) => category && p.category === category), ...others.filter((p) => !category || p.category !== category)].slice(0, 3);
 
   return (
     <>

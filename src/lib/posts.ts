@@ -15,7 +15,14 @@ export type ApiPost = {
   image: { url: string; alt: string } | null;
   /** News only: the content type (News, Event, Press). */
   type?: { id: number; slug: string; name: string } | null;
+  /** Blog only: the article's category (Guides, Wastewater, ...). Not sent by the API yet. */
+  category?: { id: number; slug: string; name: string } | null;
+  /** Blog only: reading time, minutes or text ("6 min read"). Not sent by the API yet. */
+  read_time?: number | string | null;
 };
+
+/** A post's label: its news type or blog category. */
+const labelOf = (p: ApiPost) => p.type ?? p.category ?? null;
 
 /** `GET /news/{slug}` or `GET /blog/{slug}`. */
 export type ApiPostDetail = ApiPost & {
@@ -51,19 +58,20 @@ const toPost = (p: ApiPost): Post => ({
   excerpt: p.excerpt?.trim() ?? "",
   date: p.date,
   image: p.image ? { src: p.image.url, alt: p.image.alt } : undefined,
-  category: p.type?.name?.trim() || undefined,
+  category: labelOf(p)?.name?.trim() || undefined,
 });
 
 /**
- * Filter chips for a collection: the content types its posts use, in the CMS's type
- * order (News, Event, Press). [] when no post has a type, which hides the chips.
+ * Filter chips for a collection: the news types (News, Event, Press) or blog categories its
+ * posts use, in the CMS's order (by id). [] when no post has one, which hides the chips.
  */
 export async function getPostFilters(kind: PostKind): Promise<string[]> {
   try {
     const types = new Map<string, number>();
     for (const p of await fetchPosts(kind)) {
-      const name = p.type?.name?.trim();
-      if (name && !types.has(name)) types.set(name, p.type!.id);
+      const label = labelOf(p);
+      const name = label?.name?.trim();
+      if (label && name && !types.has(name)) types.set(name, label.id);
     }
     return [...types].sort((a, b) => a[1] - b[1]).map(([name]) => name);
   } catch {
@@ -71,14 +79,38 @@ export async function getPostFilters(kind: PostKind): Promise<string[]> {
   }
 }
 
-/** Every published post of a collection, newest first; [] when none or the API is unreachable. */
+/**
+ * Every published post of a collection, newest first; [] when none or the API is unreachable.
+ * Blog posts carry a reading time: the API's, else estimated from the article (its details
+ * are read, cached; a post whose details fail to load just shows none).
+ */
 export async function getPosts(kind: PostKind): Promise<Post[]> {
   try {
-    return (await fetchPosts(kind)).map(toPost);
+    const posts = await fetchPosts(kind);
+    if (kind !== "blog") return posts.map(toPost);
+    return await Promise.all(
+      posts.map(async (p) => {
+        const given = apiReadTime(p.read_time);
+        if (given) return { ...toPost(p), readTime: given };
+        const found = await getPost("blog", p.slug).catch((err) => {
+          console.error(`Failed to load blog post "${p.slug}"`, err);
+          return null;
+        });
+        return { ...toPost(p), readTime: found?.post.readTime };
+      }),
+    );
   } catch (err) {
     console.error(`Failed to load ${kind} posts`, err);
     return [];
   }
+}
+
+/** The API's reading time as "N min read" (a bare number is minutes); undefined when unset. */
+function apiReadTime(v: number | string | null | undefined): string | undefined {
+  if (typeof v === "number") return v > 0 ? `${Math.round(v)} min read` : undefined;
+  const s = v?.trim();
+  if (!s) return undefined;
+  return /^\d+$/.test(s) ? `${s} min read` : s;
 }
 
 /** Estimated reading time of article HTML, e.g. "4 min read" (about 200 words a minute). */
@@ -107,7 +139,7 @@ export async function getPost(kind: PostKind, slug: string): Promise<{ post: Pos
         ...toPost(data),
         html,
         toc,
-        readTime: kind === "blog" && html ? readTime(html) : undefined,
+        readTime: kind === "blog" ? (apiReadTime(data.read_time) ?? (html ? readTime(html) : undefined)) : undefined,
         // Event posts get the event sidebar (with whatever details are filled in); the rest get the contents list.
         event:
           data.type?.slug === "event"

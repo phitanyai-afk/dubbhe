@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPosts } from "@/lib/posts";
+import { getPostFilters, getPosts } from "@/lib/posts";
 import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { PostListing } from "@/components/media/PostListing";
@@ -14,7 +14,7 @@ export const metadata: Metadata = staticMetadata("/blog", {
 export default async function BlogPage() {
   // Hero from the Page Banners module ("blog"); built-in image / heading / subheading where it has none.
   const banner = await getBannerHero("blog");
-  const blog = await getPosts("blog");
+  const [blog, filters] = await Promise.all([getPosts("blog"), getPostFilters("blog")]);
 
   return (
     <>
@@ -25,7 +25,7 @@ export default async function BlogPage() {
         title={banner.heading ?? "The Dubhe blog."}
         description={banner.subheading ?? "Guides and explainers on domestic water, wastewater and keeping your system running well."}
       />
-      <PostListing posts={blog} base="/blog" filters={[]} noun={["article", "articles"]} />
+      <PostListing posts={blog} base="/blog" filters={filters} noun={["article", "articles"]} />
       <CtaBanner />
     </>
   );

@@ -288,8 +288,9 @@ export const footer = {
     },
   ],
   legal: [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Use", href: "/terms" },
-    { label: "Cookie Policy", href: "/cookie-policy" },
+    // Privacy and Terms open in a new tab, so a visitor mid-enquiry doesn't lose their place.
+    { label: "Privacy Policy", href: "/privacy", newTab: true },
+    { label: "Terms of Use", href: "/terms", newTab: true },
+    { label: "Cookie Policy", href: "/cookie-policy", newTab: false },
   ],
 } as const;

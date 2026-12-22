@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
     title: "More information",
     body: (
       <p>
-        See our <Link href="/privacy">Privacy Policy</Link> or write to <EmailLink />.
+        See our <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> or write to <EmailLink />.
       </p>
     ),
   },
