@@ -5,6 +5,7 @@ import { getPublishedProducts } from "@/lib/product-lines";
 import { CaseStudyDetail } from "@/components/inner/CaseStudyDetail";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { seoMetadata } from "@/lib/seo";
+import { followApiRedirect, unlessRedirected } from "@/lib/redirects";
 
 /** Cache Components needs at least one param; this one 404s until case studies are published. */
 const PLACEHOLDER = "__no-case-studies__";
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/case-studies/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   if (slug === PLACEHOLDER) return {};
-  const cs = await getCaseStudyDetail(slug);
+  const cs = await unlessRedirected(getCaseStudyDetail(slug));
   if (!cs) return {};
 
   return seoMetadata(cs.seo, {
@@ -34,7 +35,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
   const { slug } = await params;
   if (slug === PLACEHOLDER) notFound();
 
-  const [cs, products] = await Promise.all([getCaseStudyDetail(slug), getPublishedProducts()]);
+  const [cs, products] = await Promise.all([followApiRedirect(getCaseStudyDetail(slug)), getPublishedProducts()]);
   if (!cs) notFound();
 
   return (

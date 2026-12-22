@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import { seoMetadata, type ApiSeo } from "@/lib/seo";
 
 type Img = { url: string; alt: string };
@@ -32,10 +32,16 @@ export type ApiPageDetail = {
 };
 
 async function fetchPage(slug: string): Promise<ApiPageDetail> {
+  return throwIfRedirect(await fetchPageCached(slug));
+}
+
+async function fetchPageCached(slug: string) {
   "use cache";
   cacheLife("minutes");
-  const { data } = await api<{ data: ApiPageDetail }>(`pages/${encodeURIComponent(slug)}`);
-  return data;
+  return captureRedirect(async () => {
+    const { data } = await api<{ data: ApiPageDetail }>(`pages/${encodeURIComponent(slug)}`);
+    return data;
+  });
 }
 
 /**

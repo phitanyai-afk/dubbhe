@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import type { YoutubeVideo } from "@/lib/product-detail";
 import type { ProductFamilyKey } from "@/lib/product-lines";
 import type { CaseStudyCardData } from "@/components/ui/CaseStudyCard";
@@ -93,15 +93,21 @@ async function fetchCaseStudies(): Promise<ApiCaseStudy[]> {
  * throw, so a revalidation during an API outage keeps the last good page instead of a 404.
  */
 export async function getCaseStudyDetail(slug: string): Promise<ApiCaseStudyDetail | null> {
+  return throwIfRedirect(await fetchCaseStudyDetail(slug));
+}
+
+async function fetchCaseStudyDetail(slug: string) {
   "use cache";
   cacheLife("minutes");
-  try {
-    const { data } = await api<{ data: ApiCaseStudyDetail }>(`case-studies/${encodeURIComponent(slug)}`);
-    return data;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+  return captureRedirect(async () => {
+    try {
+      const { data } = await api<{ data: ApiCaseStudyDetail }>(`case-studies/${encodeURIComponent(slug)}`);
+      return data;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  });
 }
 
 /** Slugs of every published case study; [] when none or the API is unreachable. */

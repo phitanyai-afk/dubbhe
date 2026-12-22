@@ -7,6 +7,7 @@ import { PageHero } from "@/components/inner/PageHero";
 import { CtaBanner } from "@/components/inner/CtaBanner";
 import { RichText } from "@/components/ui/RichText";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { followApiRedirect, unlessRedirected } from "@/lib/redirects";
 
 /**
  * Custom pages added in the CMS (Pages module, not system pages), at `/{slug}`. Fixed routes
@@ -24,7 +25,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   if (slug === PLACEHOLDER) return {};
-  const page = await getCustomPage(slug);
+  const page = await unlessRedirected(getCustomPage(slug));
   if (!page) return {};
   return pageMetadata(page, { path: `/${slug}`, title: page.title, description: page.excerpt?.trim() || undefined });
 }
@@ -33,7 +34,7 @@ export default async function CustomPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   if (slug === PLACEHOLDER) notFound();
 
-  const [page, banner] = await Promise.all([getCustomPage(slug), getBannerHero(slug)]);
+  const [page, banner] = await Promise.all([followApiRedirect(getCustomPage(slug)), getBannerHero(slug)]);
   if (!page) notFound();
 
   const content = page.content?.trim();

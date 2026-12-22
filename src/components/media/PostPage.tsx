@@ -4,6 +4,7 @@ import { getPost, getPosts, type PostKind } from "@/lib/posts";
 import { Article } from "@/components/media/Article";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { seoMetadata } from "@/lib/seo";
+import { followApiRedirect, unlessRedirected } from "@/lib/redirects";
 
 const SECTIONS: Record<PostKind, { label: string; href: string }> = {
   news: { label: "News & events", href: "/news-events" },
@@ -22,7 +23,7 @@ export async function postStaticParams(kind: PostKind) {
 /** `generateMetadata` for a post page, from the post and its CMS SEO block. */
 export async function postMetadata(kind: PostKind, slug: string): Promise<Metadata> {
   if (slug === PLACEHOLDER) return {};
-  const found = await getPost(kind, slug);
+  const found = await unlessRedirected(getPost(kind, slug));
   if (!found) return {};
 
   const { post, seo } = found;
@@ -40,7 +41,7 @@ export async function postMetadata(kind: PostKind, slug: string): Promise<Metada
 export async function PostPage({ kind, slug }: { kind: PostKind; slug: string }) {
   if (slug === PLACEHOLDER) notFound();
 
-  const [found, all] = await Promise.all([getPost(kind, slug), getPosts(kind)]);
+  const [found, all] = await Promise.all([followApiRedirect(getPost(kind, slug)), getPosts(kind)]);
   if (!found) notFound();
   const section = SECTIONS[kind];
   // More posts: same category (news type / blog category) first, then the newest others.

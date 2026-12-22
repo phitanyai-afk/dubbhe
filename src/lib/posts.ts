@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import type { Post } from "@/lib/media";
 import type { ApiSeo } from "@/lib/seo";
 import { withHeadingAnchors } from "@/lib/toc";
@@ -144,31 +144,37 @@ function readTime(html: string): string {
  * article template to its "article" wording.
  */
 export async function getPost(kind: PostKind, slug: string): Promise<{ post: Post; seo: ApiPostDetail["seo"] } | null> {
+  return throwIfRedirect(await fetchPost(kind, slug));
+}
+
+async function fetchPost(kind: PostKind, slug: string) {
   "use cache";
   cacheLife("minutes");
-  try {
-    const { data } = await api<{ data: ApiPostDetail }>(`${kind}/${encodeURIComponent(slug)}`);
-    const content = data.content?.trim();
-    const { html, toc } = content ? withHeadingAnchors(content) : { html: undefined, toc: [] };
-    const t = (s: string | null | undefined) => s?.trim() || undefined;
-    const ev = data.event;
-    return {
-      post: {
-        ...toPost(data),
-        html,
-        toc,
-        readTime: kind === "blog" ? (apiReadTime(data.read_time) ?? (html ? readTime(html) : undefined)) : undefined,
-        author: toAuthor(data.author),
-        // Event posts get the event sidebar (with whatever details are filled in); the rest get the contents list.
-        event:
-          data.type?.slug === "event"
-            ? { when: t(ev?.dates), venue: t(ev?.venue), stand: t(ev?.stand), timings: t(ev?.timings) }
-            : undefined,
-      },
-      seo: data.seo ?? null,
-    };
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+  return captureRedirect(async (): Promise<{ post: Post; seo: ApiPostDetail["seo"] } | null> => {
+    try {
+      const { data } = await api<{ data: ApiPostDetail }>(`${kind}/${encodeURIComponent(slug)}`);
+      const content = data.content?.trim();
+      const { html, toc } = content ? withHeadingAnchors(content) : { html: undefined, toc: [] };
+      const t = (s: string | null | undefined) => s?.trim() || undefined;
+      const ev = data.event;
+      return {
+        post: {
+          ...toPost(data),
+          html,
+          toc,
+          readTime: kind === "blog" ? (apiReadTime(data.read_time) ?? (html ? readTime(html) : undefined)) : undefined,
+          author: toAuthor(data.author),
+          // Event posts get the event sidebar (with whatever details are filled in); the rest get the contents list.
+          event:
+            data.type?.slug === "event"
+              ? { when: t(ev?.dates), venue: t(ev?.venue), stand: t(ev?.stand), timings: t(ev?.timings) }
+              : undefined,
+        },
+        seo: data.seo ?? null,
+      };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  });
 }

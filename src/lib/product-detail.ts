@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import type { ApiProduct } from "@/lib/product-lines";
 import type { ApiSeo } from "@/lib/seo";
 
@@ -49,13 +49,19 @@ export type ApiProductDetail = ApiProduct & {
  * serving the last good page instead of caching a 404.
  */
 export async function getProductDetail(slug: string): Promise<ApiProductDetail | null> {
+  return throwIfRedirect(await fetchProductDetail(slug));
+}
+
+async function fetchProductDetail(slug: string) {
   "use cache";
   cacheLife("minutes");
-  try {
-    const { data } = await api<{ data: ApiProductDetail }>(`products/${encodeURIComponent(slug)}`);
-    return data;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+  return captureRedirect(async () => {
+    try {
+      const { data } = await api<{ data: ApiProductDetail }>(`products/${encodeURIComponent(slug)}`);
+      return data;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  });
 }

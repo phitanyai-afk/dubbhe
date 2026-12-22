@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import type { ApiSeo } from "@/lib/seo";
 import type { YoutubeVideo } from "@/lib/product-detail";
 
@@ -92,15 +92,21 @@ async function fetchTechnologies(): Promise<ApiTechnology[]> {
  * throw, so a revalidation during an API outage keeps the last good page instead of a 404.
  */
 export async function getTechnologyDetail(slug: string): Promise<ApiTechnologyDetail | null> {
+  return throwIfRedirect(await fetchTechnologyDetail(slug));
+}
+
+async function fetchTechnologyDetail(slug: string) {
   "use cache";
   cacheLife("minutes");
-  try {
-    const { data } = await api<{ data: ApiTechnologyDetail }>(`technologies/${encodeURIComponent(slug)}`);
-    return data;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+  return captureRedirect(async () => {
+    try {
+      const { data } = await api<{ data: ApiTechnologyDetail }>(`technologies/${encodeURIComponent(slug)}`);
+      return data;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  });
 }
 
 /** Slugs of every published technology; [] when none or the API is unreachable. */
