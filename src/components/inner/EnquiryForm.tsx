@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { EnquiryFields, Field, Select } from "@/components/forms/parts";
 import { ENQUIRY_SENT_EVENT } from "@/components/forms/EnquiryModal";
 import { enquiryFromForm, EnquiryError, submitEnquiry } from "@/lib/enquiries";
+import { preloadRecaptcha } from "@/lib/recaptcha";
 
 const enquiryTypes = ["Domestic water — residential", "Domestic water — commercial", "Wastewater / effluent treatment", "General enquiry"];
 
@@ -33,7 +34,7 @@ export function EnquiryForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="relative flex flex-col gap-6">
+    <form onSubmit={onSubmit} onFocus={preloadRecaptcha} className="relative flex flex-col gap-6">
       <EnquiryFields
         id={id}
         pending={pending}

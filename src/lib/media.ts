@@ -14,6 +14,8 @@ export type Post = {
   category?: string;
   image?: { src: string; alt: string; position?: string };
   readTime?: string;
+  /** Blog article author (from the CMS); without one the article shows the team byline. */
+  author?: { name: string; role?: string; photo?: string };
   /**
    * Set for event posts (type "event"), with the details the admin filled in.
    * `tickets`: ticket / registration link.

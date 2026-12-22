@@ -5,6 +5,7 @@ import { enquirySubjects } from "@/lib/content";
 import { Button } from "@/components/ui/Button";
 import { EnquiryFields, FlipCard, Select, SuccessCard } from "@/components/forms/parts";
 import { enquiryFromForm, EnquiryError, submitEnquiry } from "@/lib/enquiries";
+import { preloadRecaptcha } from "@/lib/recaptcha";
 
 /** Fired by the contact-page form so the same success card pops up there. */
 export const ENQUIRY_SENT_EVENT = "dm:enquiry-sent";
@@ -110,7 +111,7 @@ export function EnquiryModal() {
                 <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </button>
-            <form ref={formRef} onSubmit={onSubmit} className="relative flex flex-col gap-6">
+            <form ref={formRef} onSubmit={onSubmit} onFocus={preloadRecaptcha} className="relative flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <p className="font-sans text-sm leading-6 font-semibold tracking-[1.5px] text-brand uppercase">Get in touch</p>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

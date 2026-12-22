@@ -6,7 +6,7 @@ import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { staticMetadata } from "@/lib/seo";
 import { getBannerHero } from "@/lib/banners";
 
-export const metadata: Metadata = staticMetadata("/privacy", {
+export const metadata: Metadata = staticMetadata("/privacy-policy", {
   title: "Privacy Policy",
   description: "How Dubhe Merak Private Limited collects, uses, shares and protects personal data submitted through this website.",
 });

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import { RECAPTCHA_SITE_KEY } from "@/lib/recaptcha";
 
 export const input =
   "w-full rounded-lg border border-black/15 bg-white px-4 font-sans text-base leading-6 font-light text-black placeholder:text-black/40 transition-colors outline-none hover:border-black/30 focus:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -72,17 +73,31 @@ export function Consent({ id }: { id: string }) {
         <input id={id} name="consent" type="checkbox" required className="mt-0.5 size-[18px] shrink-0 accent-brand" />
         <span>
           I agree to the{" "}
-          <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
+          <Link href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
             Terms of Use
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
+          <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline underline-offset-2 hover:text-brand">
             Privacy Policy
           </Link>
           .
         </span>
       </label>
       <p className="pl-[30px] font-sans text-xs leading-4 text-black/50">We use these details only to answer your request.</p>
+      {/* Required by Google when its reCAPTCHA badge is hidden (see globals.css). */}
+      {RECAPTCHA_SITE_KEY && (
+        <p className="pl-[30px] font-sans text-xs leading-4 text-black/50">
+          This site is protected by reCAPTCHA and the Google{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+            Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+            Terms of Service
+          </a>{" "}
+          apply.
+        </p>
+      )}
     </div>
   );
 }

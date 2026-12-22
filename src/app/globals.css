@@ -140,3 +140,8 @@ html.modal-open {
     animation: none;
   }
 }
+
+/* reCAPTCHA v3: the floating badge is replaced by the notice under each form's consent line. */
+.grecaptcha-badge {
+  visibility: hidden;
+}

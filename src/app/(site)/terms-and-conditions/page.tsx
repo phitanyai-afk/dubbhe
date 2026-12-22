@@ -6,7 +6,7 @@ import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { staticMetadata } from "@/lib/seo";
 import { getBannerHero } from "@/lib/banners";
 
-export const metadata: Metadata = staticMetadata("/terms", {
+export const metadata: Metadata = staticMetadata("/terms-and-conditions", {
   title: "Terms of Use",
   description: "The terms that apply when you use the Dubhe Merak website, including product information, enquiries and intellectual property.",
 });
@@ -73,7 +73,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We may update these terms; the date above shows the latest version. Questions: <EmailLink />. See also our{" "}
-        <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+        <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
       </p>
     ),
   },

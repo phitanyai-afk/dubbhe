@@ -28,6 +28,16 @@ const labelOf = (p: ApiPost) => p.type ?? p.category ?? null;
 export type ApiPostDetail = ApiPost & {
   /** Sanitised HTML. */
   content: string | null;
+  /**
+   * Blog only: the article's author. Not sent by the API yet; shape as for testimonials
+   * (`title` or `designation` is the role line).
+   */
+  author?: {
+    name: string | null;
+    title?: string | null;
+    designation?: string | null;
+    photo?: { url: string; alt?: string | null } | string | null;
+  } | null;
   /** News only: details for an event post (any field may be empty). */
   event?: { dates: string | null; venue: string | null; stand: string | null; timings: string | null } | null;
   seo?: ApiSeo | null;
@@ -105,6 +115,14 @@ export async function getPosts(kind: PostKind): Promise<Post[]> {
   }
 }
 
+/** The post's author for the byline; undefined when the API has none (or no name). */
+function toAuthor(a: ApiPostDetail["author"]): Post["author"] {
+  const name = a?.name?.trim();
+  if (!a || !name) return undefined;
+  const photo = typeof a.photo === "string" ? a.photo : a.photo?.url;
+  return { name, role: a.title?.trim() || a.designation?.trim() || undefined, photo: photo?.trim() || undefined };
+}
+
 /** The API's reading time as "N min read" (a bare number is minutes); undefined when unset. */
 function apiReadTime(v: number | string | null | undefined): string | undefined {
   if (typeof v === "number") return v > 0 ? `${Math.round(v)} min read` : undefined;
@@ -140,6 +158,7 @@ export async function getPost(kind: PostKind, slug: string): Promise<{ post: Pos
         html,
         toc,
         readTime: kind === "blog" ? (apiReadTime(data.read_time) ?? (html ? readTime(html) : undefined)) : undefined,
+        author: toAuthor(data.author),
         // Event posts get the event sidebar (with whatever details are filled in); the rest get the contents list.
         event:
           data.type?.slug === "event"

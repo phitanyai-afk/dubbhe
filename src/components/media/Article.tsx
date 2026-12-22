@@ -56,12 +56,23 @@ export async function Article({ post, section, base, related }: { post: Post; se
       <section aria-label="Article" className="bg-white">
         <Reveal className="container-x grid gap-12 py-16 md:py-20 lg:grid-cols-[760fr_520fr] lg:gap-20">
           <article className="flex flex-col gap-6">
+            {/* Blog byline: the CMS author (photo, name, role), or the team byline until one is set. */}
             {post.readTime && (
               <div data-reveal className="flex items-center gap-3.5 border-b border-black/10 pb-6">
-                <span aria-hidden className="size-12 rounded-full bg-mist" />
+                {post.author?.photo ? (
+                  <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-mist">
+                    <Image src={post.author.photo} alt="" fill sizes="48px" className="object-cover object-[50%_25%]" />
+                  </span>
+                ) : (
+                  <span aria-hidden className="size-12 shrink-0 rounded-full bg-mist" />
+                )}
                 <p className="flex flex-col">
-                  <span className="font-sans text-base leading-6 font-semibold">Dubhe engineering team</span>
-                  <span className="font-sans text-sm leading-5 text-black/55">Water treatment specialists</span>
+                  <span className="font-sans text-base leading-6 font-semibold">{post.author?.name ?? "Dubhe engineering team"}</span>
+                  {(post.author ? post.author.role : "Water treatment specialists") && (
+                    <span className="font-sans text-sm leading-5 text-black/55">
+                      {post.author ? post.author.role : "Water treatment specialists"}
+                    </span>
+                  )}
                 </p>
               </div>
             )}

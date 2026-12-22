@@ -33,7 +33,7 @@ export function staticMetadata(path: string, meta: { title: string; description:
 }
 
 type Fallback = {
-  /** This page's route, e.g. "/about"; becomes the canonical and Open Graph URL. */
+  /** This page's route, e.g. "/about-us"; becomes the canonical and Open Graph URL. */
   path?: string;
   /** The content's own title. The API copies it into `seo.title` when no SEO title is set, so a match means "not custom". */
   contentTitle?: string;
@@ -50,7 +50,7 @@ type Fallback = {
  * A custom SEO title is complete, so it replaces the layout's " — Dubhe Merak" suffix.
  * Canonical and Open Graph URLs come from the route (`fallback.path`) on this site's
  * domain (`metadataBase`), not from the CMS: it reports its own host, and its paths can
- * differ from the routes here (its about page is "/about-us", the route is "/about").
+ * differ from the routes here (e.g. its news page is "/news", the route is "/news-events").
  */
 export function seoMetadata(seo: ApiSeo | null | undefined, fallback: Fallback = {}): Metadata {
   const { path } = fallback;

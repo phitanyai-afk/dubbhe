@@ -238,7 +238,7 @@ export function ProductDetail({
       {p.working_advantages.length > 0 && (
         <section aria-labelledby="advantages-title" className="bg-[#080e16] text-white">
           <Reveal className={`container-x flex flex-col gap-12 ${sectionY}`}>
-            <SectionHeading id="advantages-title" eyebrow="Working advantages" title={["The numbers that", "define it."]} tone="dark" width={760} />
+            <SectionHeading id="advantages-title" eyebrow="Working advantages" title={["Four numbers that", "define it."]} tone="dark" width={760} />
             <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {p.working_advantages.map((a, i) => (
                 <li

@@ -65,7 +65,7 @@ export type NavItem = {
 /** Primary navigation. Use `getNavLinks()` to get it with the API-driven dropdowns. */
 export const navLinks: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
+  { label: "About", href: "/about-us" },
   // Dropdowns filled from the technologies and products APIs (see `lib/nav.ts`).
   { label: "Technology", href: "/technology", footer: { label: "Technology overview", href: "/technology" } },
   { label: "Products", href: "/products", footer: { label: "View all products", href: "/products" } },
@@ -219,7 +219,7 @@ export const about = {
   eyebrow: "About us",
   title: "Three decades of making water simple.",
   body: "Since 1993, we have built reliable water treatment. Dubhe Merak Pvt Ltd operates two divisions: Dubhe Richus (domestic water) and Dubhe Merak (wastewater). One company, two disciplines, one standard.",
-  cta: { label: "Learn more about us", href: "/about" },
+  cta: { label: "Learn more about us", href: "/about-us" },
   image: { src: "/images/pages/about-lead.webp", alt: "A water drop shaped around the number 30, resting on a calm mountain lake" },
 } as const;
 
@@ -263,7 +263,7 @@ export const footer = {
     {
       title: "Overview",
       links: [
-        { label: "About", href: "/about" },
+        { label: "About", href: "/about-us" },
         { label: "Technology", href: "/technology" },
         { label: "Products", href: "/products" },
         { label: "Applications", href: "/applications" },
@@ -289,8 +289,8 @@ export const footer = {
   ],
   legal: [
     // Privacy and Terms open in a new tab, so a visitor mid-enquiry doesn't lose their place.
-    { label: "Privacy Policy", href: "/privacy", newTab: true },
-    { label: "Terms of Use", href: "/terms", newTab: true },
+    { label: "Privacy Policy", href: "/privacy-policy", newTab: true },
+    { label: "Terms of Use", href: "/terms-and-conditions", newTab: true },
     { label: "Cookie Policy", href: "/cookie-policy", newTab: false },
   ],
 } as const;

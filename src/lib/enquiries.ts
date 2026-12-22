@@ -1,5 +1,6 @@
 import { api, ApiError } from "@/lib/api";
 import { productLines } from "@/lib/content";
+import { getRecaptchaToken } from "@/lib/recaptcha";
 
 /** `POST /enquiries` body (see the API's OpenAPI spec at /docs). */
 export type EnquiryRequest = {
@@ -16,6 +17,8 @@ export type EnquiryRequest = {
   page_url?: string | null;
   /** Honeypot: must be sent empty. */
   website?: string | null;
+  /** Google reCAPTCHA v3 token; required when reCAPTCHA is enabled on the server. */
+  recaptcha_token?: string | null;
 };
 
 const productSlugByName = new Map(productLines.flatMap((l) => l.products).map((p) => [p.name, p.slug]));
@@ -49,10 +52,21 @@ export function enquiryFromForm(form: FormData): EnquiryRequest {
   };
 }
 
-/** Sends an enquiry. Throws `EnquiryError` with a message fit to show the visitor. */
+/**
+ * Sends an enquiry with a fresh reCAPTCHA token (when reCAPTCHA is on). Throws `EnquiryError`
+ * with a message fit to show the visitor.
+ */
 export async function submitEnquiry(body: EnquiryRequest): Promise<void> {
+  let token: string | undefined;
   try {
-    await api("enquiries", { method: "POST", body });
+    token = await getRecaptchaToken("enquiry");
+  } catch {
+    throw new EnquiryError(
+      "We couldn't run our spam check. Please allow content from google.com (an ad or script blocker may be stopping it) and try again.",
+    );
+  }
+  try {
+    await api("enquiries", { method: "POST", body: { ...body, recaptcha_token: token ?? null } });
   } catch (err) {
     // A product the CMS hasn't published is rejected; send it as a general enquiry instead.
     if (body.type === "product" && err instanceof ApiError && err.status === 422 && "product" in errorsOf(err)) {

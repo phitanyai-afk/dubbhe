@@ -18,7 +18,7 @@ const fallbackDescription =
   "Since 1993, Dubhe has built gravity-powered domestic water systems and fully automatic wastewater plants — one company, two divisions, one standard.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata(await getPage("about-us"), { path: "/about", title: "About", description: fallbackDescription });
+  return pageMetadata(await getPage("about-us"), { path: "/about-us", title: "About", description: fallbackDescription });
 }
 
 /** Built-in story copy, used until the CMS intro has content. */
