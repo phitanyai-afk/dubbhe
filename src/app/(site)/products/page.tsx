@@ -34,6 +34,7 @@ type Family = {
   /** Unit for the product-count chip, e.g. "system" → "3 systems". */
   countNoun: string;
   tone: "white" | "mist";
+  feature: [string,string];
 };
 
 /** Up to three CMS product photos for the family intro, in the API's product order. */
@@ -54,6 +55,7 @@ const families: Family[] = [
       "Fully automatic, AI-assisted sewage and effluent treatment plants — compact and built for commercial sites, from apartments to factories.",
     countNoun: "system",
     tone: "white",
+    feature:["Fully automatic","Customised to each site"],
   },
   {
     id: "domestic-water",
@@ -64,6 +66,7 @@ const families: Family[] = [
       "Gravity-powered domestic water systems with no added chemicals — trusted in homes, hotels and hospitals for over three decades. No electricity, minimal maintenance.",
     countNoun: "model",
     tone: "mist",
+    feature:["No electricity","No added chemicals"],
   },
 ];
 
@@ -91,6 +94,10 @@ function FamilyIntro({ f, line }: { f: Family; line: ProductLineData }) {
           </p>
           <div data-reveal className="flex flex-wrap gap-2">
             <Chip>{`${count} ${f.countNoun}${count === 1 ? "" : "s"}`}</Chip>
+            {f.feature.map((tex) => (
+              <span className="inline-flex rounded-full border px-3.5 py-1.5 font-sans text-sm leading-5 transition-colors border-black/15 text-black">{tex}</span>
+            ))}
+            
           </div>
         </div>
         {images.length > 0 && (

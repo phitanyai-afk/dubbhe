@@ -99,10 +99,10 @@ export type Stat =
   | { icon: string; label: string; text: string; note?: string };
 
 export const stats: Stat[] = [
-  { icon: "/images/icons/icon-customers.svg", value: 34000, from: 0, suffix: "+", label: "Happy customers" },
+  { icon: "/images/icons/icon-customers.svg", value: 34000, from: 0, suffix:"",prefix: "+", label: "Happy customers" },
   { icon: "/images/icons/icon-patent.svg", text: "Patent", label: "Pending technology", note: `Appl. No. ${company.patent.application}` },
-  { icon: "/images/icons/icon-no-chemicals.svg", value: 0, from: 100, suffix: "%", label: "Added chemicals" },
-  { icon: "/images/icons/icon-no-electricity.svg", value: 0, from: 100, suffix: " W", label: "Electricity (Dubhe Richus)" },
+  { icon: "/images/icons/icon-no-chemicals.svg", value: 0, from: 100, suffix:"",prefix: "%", label: "Added chemicals" },
+  { icon: "/images/icons/icon-no-electricity.svg", value: 0, from: 100, suffix:"",prefix: " W", label: "Electricity (Dubhe Richus)" },
 ];
 
 export type Product = {

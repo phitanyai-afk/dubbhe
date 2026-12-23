@@ -53,7 +53,7 @@ export function Stats({ items = builtIn }: { items?: readonly Stat[] }) {
                 {"text" in s ? (
                   s.text
                 ) : (
-                  <span data-count={s.value} data-from={s.from} data-suffix={s.suffix} data-prefix={s.prefix}>
+                  <span data-count={s.value} data-from={s.from} data-suffix={s.prefix} data-prefix={s.suffix}>
                     {s.prefix}
                     {fmt(s.value)}
                     {s.suffix}
