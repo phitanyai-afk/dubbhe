@@ -1,7 +1,7 @@
 /**
  * Google reCAPTCHA v3 (invisible, score-based) for the enquiry forms. The token is sent as
- * `recaptcha_token` and verified by the API. Off when `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is
- * unset: forms then submit without a token.
+ * `recaptcha_token` and verified by the API. Off when `NEXT_RECAPTCHA_SITE_KEY` is
+ * unset: forms then submit without a token. `next.config.ts` exposes it to the browser.
  */
 export const RECAPTCHA_SITE_KEY = process.env.NEXT_RECAPTCHA_SITE_KEY?.trim() || undefined;
 

@@ -6,6 +6,11 @@ const apiHost = new URL(
 ).hostname;
 
 const nextConfig: NextConfig = {
+  // The browser needs the (public) reCAPTCHA site key, but Next.js only exposes NEXT_PUBLIC_
+  // variables by itself. Listing it here inlines it at build time; without this, forms send no token.
+  env: {
+    NEXT_RECAPTCHA_SITE_KEY: process.env.NEXT_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
