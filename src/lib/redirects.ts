@@ -1,4 +1,4 @@
-import { permanentRedirect, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ApiRedirect } from "@/lib/api";
 
 const API_BASE = new URL(process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://dubhemerak.phitanydev.in/api/v1/");
@@ -11,6 +11,32 @@ const ROUTE_BY_RESOURCE: Record<string, string> = {
   news: "/news-events",
   blog: "/blog",
 };
+
+/** Top-level routes with their own page: never custom CMS pages, so never looked up for a redirect. */
+const FIXED_ROUTES = new Set([
+  "about-us",
+  "applications",
+  "blog",
+  "case-studies",
+  "contact",
+  "cookie-policy",
+  "faq",
+  "news-events",
+  "privacy-policy",
+  "products",
+  "technology",
+  "terms-and-conditions",
+  "testimonials",
+]);
+
+/** The API resource behind a detail or custom page's path (the reverse of `sitePathFor`); null for other paths. */
+export function apiPathFor(pathname: string): string | null {
+  const [section, slug, ...rest] = pathname.split("/").filter(Boolean);
+  if (!section || rest.length) return null;
+  if (!slug) return FIXED_ROUTES.has(section) ? null : `pages/${section}`;
+  const resource = Object.keys(ROUTE_BY_RESOURCE).find((r) => ROUTE_BY_RESOURCE[r] === `/${section}`);
+  return resource ? `${resource}/${slug}` : null;
+}
 
 /** CMS page slugs / paths whose route differs on this site. */
 const PAGE_ROUTES: Record<string, string> = { home: "/", news: "/news-events" };
@@ -42,7 +68,9 @@ export function sitePathFor(location: string): string | null {
 
 /**
  * Awaits a detail-page data call; if the API redirected it, sends the visitor to the mapped
- * route instead (308 for a permanent API redirect, 307 otherwise). Other errors pass through.
+ * route instead (308 for a permanent API redirect, 307 otherwise), or to the 404 page when the
+ * target can't be mapped. Other errors pass through. Full page loads are normally redirected
+ * earlier, by `proxy.ts`; this covers in-app navigations.
  */
 export async function followApiRedirect<T>(load: Promise<T>): Promise<T> {
   try {
@@ -50,7 +78,7 @@ export async function followApiRedirect<T>(load: Promise<T>): Promise<T> {
   } catch (err) {
     if (!(err instanceof ApiRedirect)) throw err;
     const to = sitePathFor(err.location);
-    if (!to) throw err;
+    if (!to) notFound();
     if (err.redirectStatus === 301 || err.redirectStatus === 308) permanentRedirect(to);
     redirect(to);
   }

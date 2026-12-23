@@ -60,7 +60,7 @@ export function throwIfRedirect<T>(value: T | RedirectMarker): T {
 }
 
 /** A redirect announced in a JSON body, if any. */
-function bodyRedirect(data: unknown): { url: string; status: number } | null {
+export function bodyRedirect(data: unknown): { url: string; status: number } | null {
   if (!data || typeof data !== "object") return null;
   const d = data as { redirect_url?: unknown; redirect?: unknown; redirect_status?: unknown };
   const r = d.redirect && typeof d.redirect === "object" ? (d.redirect as { url?: unknown; status?: unknown }) : null;

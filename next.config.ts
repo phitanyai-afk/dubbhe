@@ -22,12 +22,12 @@ const nextConfig: NextConfig = {
   // Old URLs of renamed pages, kept working for existing links and search results.
   async redirects() {
     return [
-      { source: "/about", destination: "/about-us", permanent: true },
-      { source: "/terms", destination: "/terms-and-conditions", permanent: true },
-      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+      { source: "/about", destination: "/about-us", statusCode: 301 },
+      { source: "/terms", destination: "/terms-and-conditions", statusCode: 301 },
+      { source: "/privacy", destination: "/privacy-policy", statusCode: 301 },
       // The CMS (sitemap, preview links) uses /news for News & events.
-      { source: "/news", destination: "/news-events", permanent: true },
-      { source: "/news/:slug", destination: "/news-events/:slug", permanent: true },
+      { source: "/news", destination: "/news-events", statusCode: 301 },
+      { source: "/news/:slug", destination: "/news-events/:slug", statusCode: 301 },
     ];
   },
   turbopack: {

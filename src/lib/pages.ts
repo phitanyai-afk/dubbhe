@@ -31,7 +31,8 @@ export type ApiPageDetail = {
   about?: ApiAbout | null;
 };
 
-async function fetchPage(slug: string): Promise<ApiPageDetail> {
+/** null when the API doesn't know the slug. */
+async function fetchPage(slug: string): Promise<ApiPageDetail | null> {
   return throwIfRedirect(await fetchPageCached(slug));
 }
 
@@ -39,8 +40,14 @@ async function fetchPageCached(slug: string) {
   "use cache";
   cacheLife("minutes");
   return captureRedirect(async () => {
-    const { data } = await api<{ data: ApiPageDetail }>(`pages/${encodeURIComponent(slug)}`);
-    return data;
+    // Caught here because the error's type and status don't survive the cache boundary.
+    try {
+      const { data } = await api<{ data: ApiPageDetail }>(`pages/${encodeURIComponent(slug)}`);
+      return data;
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
   });
 }
 
@@ -94,13 +101,8 @@ export async function getCustomPageSlugs(): Promise<string[]> {
  * keeps the last good page instead of caching a 404.
  */
 export async function getCustomPage(slug: string): Promise<ApiPageDetail | null> {
-  try {
-    const page = await fetchPage(slug);
-    return page.is_system === false ? page : null;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
-  }
+  const page = await fetchPage(slug);
+  return page?.is_system === false ? page : null;
 }
 
 /** Plain-text CMS field → paragraphs. */
