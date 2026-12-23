@@ -2,11 +2,14 @@ import { cacheLife } from "next/cache";
 import { api, ApiError, captureRedirect, throwIfRedirect } from "@/lib/api";
 import type { ApiSeo } from "@/lib/seo";
 import type { YoutubeVideo } from "@/lib/product-detail";
+import type { ProductFamilyKey } from "@/lib/product-lines";
 
 /** `GET /technologies` item (not in the API's OpenAPI spec yet; shape taken from the live API). */
 export type ApiTechnology = {
   id: number;
   slug: string;
+  /** Product family the technology belongs to; null until chosen in the admin. */
+  family?: { key: ProductFamilyKey; label: string } | null;
   title: string;
   tagline: string | null;
   short_description: string | null;
@@ -64,16 +67,18 @@ export type TechnologyCard = {
   image?: { src: string; alt: string };
 };
 
-/** Overview-card art direction the API has no fields for (image: until the CMS has one), by slug. */
-const local: Record<string, Pick<TechnologyCard, "eyebrow" | "cta" | "image" | "body">> = {
+/** Overview-card art direction the API has no fields for (family, image: until the CMS has one), by slug. */
+const local: Record<string, Pick<TechnologyCard, "cta" | "image" | "body"> & { family: string; topic: string }> = {
   "wastewater-treatment": {
-    eyebrow: "Dubhe Merak · Wastewater",
+    family: "Dubhe Merak",
+    topic: "Wastewater",
     cta: "Explore wastewater treatment",
     body: "Aerobic, anaerobic and physical treatment — automated. MBBR, MBR, FBBR and CPR plants, customised to each site's effluent.",
     image: { src: "/images/products/tusker-gold-elephant.webp", alt: "Tusker Gold unit beside an elephant on a misty lake" },
   },
   "domestic-water-treatment": {
-    eyebrow: "Dubhe Richus · Domestic water",
+    family: "Dubhe Richus",
+    topic: "Domestic water",
     cta: "Explore domestic water treatment",
     body: "Gravity-powered filtration through natural stone media. No electricity, no added chemicals, and a manual backwash every 5–7 days.",
     image: { src: "/images/pages/technology-banner.webp", alt: "Clear water splashing" },
@@ -146,7 +151,7 @@ export async function getTechnologyCards(): Promise<TechnologyCard[]> {
     const art = local[t.slug];
     return {
       slug: t.slug,
-      eyebrow: art?.eyebrow,
+      eyebrow: [t.family?.label?.trim() || art?.family, art?.topic].filter(Boolean).join(" · ") || undefined,
       title: t.title,
       body: t.short_description?.trim() || art?.body || "",
       href: `/technology/${t.slug}`,

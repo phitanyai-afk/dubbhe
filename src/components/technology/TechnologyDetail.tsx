@@ -50,6 +50,8 @@ export function TechnologyDetail({ tech, products }: { tech: ApiTechnologyDetail
   const two = tech.section_two;
   const three = tech.section_three;
 
+  // "Dubhe Merak · Wastewater & effluent", as on the overview cards; no family until the CMS has one.
+  const introEyebrow = [text(tech.family?.label), text(one?.tagline) ?? tech.title].filter(Boolean).join(" · ");
   const introTitle = text(one?.title_part_one) ?? text(one?.title_part_two);
   const introAccent = text(one?.title_part_one) ? text(one?.title_part_two) : undefined;
   const checks = (one?.text_boxes ?? []).map((t) => t.trim()).filter(Boolean);
@@ -84,7 +86,7 @@ export function TechnologyDetail({ tech, products }: { tech: ApiTechnologyDetail
             )
           }
         >
-          <SplitText eyebrow={text(one?.tagline) ?? tech.title} title={introTitle} accent={introAccent} body={[]}>
+          <SplitText eyebrow={introEyebrow} title={introTitle} accent={introAccent} body={[]}>
             {description && <RichText html={description} />}
             {checks.length > 0 && <CheckList items={checks} />}
           </SplitText>
