@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
       { source: "/news/:slug", destination: "/news-events/:slug", statusCode: 301 },
     ];
   },
+  experimental: {
+    // The hosting build sandbox kills the Node.js process Turbopack starts to run Tailwind
+    // ("node process exited before we could connect to it"); worker threads need no extra process.
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   turbopack: {
     rules: {
       "*.css": {
