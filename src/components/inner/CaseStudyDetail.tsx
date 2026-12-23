@@ -36,7 +36,7 @@ export function CaseStudyDetail({ cs, products }: { cs: ApiCaseStudyDetail; prod
   const systems = cs.systems_installed ?? [];
   const facts = [
     // "Sector · Location" in one row, as in the design ("Hotel · Kochi, Keralam").
-    ["Client", [cs.location?.trim(), sectorTitle(cs.sector) ].filter(Boolean).join(" · ")],
+    ["Client", [sectorTitle(cs.sector),cs.location?.trim() ].filter(Boolean).join(" · ")],
     ["Systems installed", systems.map((s) => s.name).join(" + ")],
     ["Install time", cs.install_time],
     ["Disruption", cs.disruption],

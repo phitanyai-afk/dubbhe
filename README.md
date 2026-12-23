@@ -12,7 +12,7 @@ npm run dev     # http://localhost:3000
 npm run build && npm start
 ```
 
-Optional: set `NEXT_PUBLIC_SITE_URL` (e.g. `https://www.dubhemerak.com`) so Open Graph URLs resolve correctly on Vercel.
+Optional: set `NEXT_SITE_URL` (e.g. `https://www.dubhemerak.com`) so Open Graph URLs resolve correctly on Vercel.
 
 ## Structure
 
@@ -104,7 +104,7 @@ The navbar has dropdowns for Technology, Products and Media. Every inner page en
 - **Claims and wording** follow the corrective action register (Nov 2026) and the 03 Dec meeting: "drinking water" → "domestic water"; no CE mark, "Made in India", "patent pending"; no "Soundless/EcoSilence", "eco friendly", "renewable" or "maintenance-free"; "no added chemicals" instead of "chemical-free" (ozone disclosed on Tusker Gold); units in L/day, kg, cm, m³/day; sentence-case buttons. Bayaweaver line-up capacities (7–50 kL/day) and the Commercial cylinder count still need technical confirmation.
 - **Product specs follow the client brochures** (STP brochure + Dubhe Richus brochure), which override the earlier wireframes where they disagree: Tusker Gold is model 1724 at 602 × 289.5 × 210.8 cm / ≈ 22,680 kg (the wireframe had Bayaweaver's figures); the 14 "merits" sit under Tusker Gold; Bayaweaver shows its own "Features at a glance" (80.5 × 70.5 × 158 cm, ≈ 203 kg). Domestic-water specs come from the Richus brochure table. Prices are not shown (removed in Figma).
 - **Product images** in `public/images/products/` are cropped from the brochure spreads and the two annotated diagram pages supplied by the client. Narwhal Steller's diagram is still a placeholder.
-- `sitemap.xml` and `robots.txt` are generated from the routes (set `NEXT_PUBLIC_SITE_URL` on Vercel).
+- `sitemap.xml` and `robots.txt` are generated from the routes (set `NEXT_SITE_URL` on Vercel).
 - Phone (+91 98479 22777), WhatsApp (`wa.me/919847922777`) and email links are live.
 - Copy written for this build (per review): testimonials subtitle, footer headline ("Engineered for tomorrow. Trusted since 1993.").
 - Hero uses a still image; to switch to video later, swap the `<Image>` in `components/sections/Hero.tsx` for a muted, looping `<video>` with the image as `poster`.

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/motion/Reveal";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.dubhemerak.com";
+const site = process.env.NEXT_SITE_URL ?? "https://www.dubhemerak.com";
 
 function shareLinks(url: string, title: string) {
   const u = encodeURIComponent(url);

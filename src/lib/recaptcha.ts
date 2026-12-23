@@ -3,7 +3,7 @@
  * `recaptcha_token` and verified by the API. Off when `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is
  * unset: forms then submit without a token.
  */
-export const RECAPTCHA_SITE_KEY = process.env.NEXT_RECAPTCHA_SITE_KEY?.trim() || undefined;
+export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() || undefined;
 
 type Grecaptcha = {
   ready(cb: () => void): void;
