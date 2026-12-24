@@ -3,13 +3,16 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 import { EmailLink, AddressText } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
-import { staticMetadata } from "@/lib/seo";
+import { getPage, pageMetadata } from "@/lib/pages";
 import { getBannerHero } from "@/lib/banners";
 
-export const metadata: Metadata = staticMetadata("/privacy-policy", {
-  title: "Privacy Policy",
-  description: "How Dubhe Merak Private Limited collects, uses, shares and protects personal data submitted through this website.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("privacy-policy"), {
+    path: "/privacy-policy",
+    title: "Privacy Policy",
+    description: "How Dubhe Merak Private Limited collects, uses, shares and protects personal data submitted through this website.",
+  });
+}
 
 // Draft for legal review. Bracketed company details are placeholders until DMPL supplies them.
 const sections: LegalSection[] = [
@@ -133,6 +136,6 @@ const sections: LegalSection[] = [
 
 export default async function PrivacyPage() {
   // Hero from the Page Banners module ("privacy-policy"); built-in heading and a plain navy band where it has none.
-  const banner = await getBannerHero("privacy-policy");
-  return <LegalPage banner={banner} title="Privacy Policy" intro="How we collect, use and protect your personal data." updated="4 December 2026" sections={sections} />;
+  const [banner, page] = await Promise.all([getBannerHero("privacy-policy"), getPage("privacy-policy")]);
+  return <LegalPage banner={banner} page={page} title="Privacy Policy" intro="How we collect, use and protect your personal data." updated="4 December 2026" sections={sections} />;
 }

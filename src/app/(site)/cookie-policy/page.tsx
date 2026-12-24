@@ -3,13 +3,16 @@ import Link from "next/link";
 import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
-import { staticMetadata } from "@/lib/seo";
+import { getPage, pageMetadata } from "@/lib/pages";
 import { getBannerHero } from "@/lib/banners";
 
-export const metadata: Metadata = staticMetadata("/cookie-policy", {
-  title: "Cookie Policy",
-  description: "Which cookies the Dubhe Merak website uses, why, and how to change your choice.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("cookie-policy"), {
+    path: "/cookie-policy",
+    title: "Cookie Policy",
+    description: "Which cookies the Dubhe Merak website uses, why, and how to change your choice.",
+  });
+}
 
 const rows = [
   ["dm-cookie-consent", "This site", "Essential", "Remembers your cookie choice", "Until you clear it"],
@@ -79,6 +82,12 @@ const sections: LegalSection[] = [
 
 export default async function CookiePolicyPage() {
   // Hero from the Page Banners module ("cookie-policy"); built-in heading and a plain navy band where it has none.
-  const banner = await getBannerHero("cookie-policy");
-  return <LegalPage banner={banner} title="Cookie Policy" intro="Which cookies we use and how to change your choice." updated="4 December 2026" sections={sections} />;
+  const [banner, page] = await Promise.all([getBannerHero("cookie-policy"), getPage("cookie-policy")]);
+  return (
+    <LegalPage banner={banner} page={page} title="Cookie Policy" intro="Which cookies we use and how to change your choice." updated="4 December 2026" sections={sections}>
+      <p className="mt-8 font-sans text-base leading-7 font-light text-black/80">
+        You can change your choice at any time: <CookieSettingsButton className="font-medium text-ink underline underline-offset-2" />.
+      </p>
+    </LegalPage>
+  );
 }

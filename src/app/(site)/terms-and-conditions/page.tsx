@@ -3,13 +3,16 @@ import Link from "next/link";
 import { company } from "@/lib/content";
 import { EmailLink } from "@/components/ui/SiteContact";
 import { LegalPage, type LegalSection } from "@/components/inner/LegalPage";
-import { staticMetadata } from "@/lib/seo";
+import { getPage, pageMetadata } from "@/lib/pages";
 import { getBannerHero } from "@/lib/banners";
 
-export const metadata: Metadata = staticMetadata("/terms-and-conditions", {
-  title: "Terms of Use",
-  description: "The terms that apply when you use the Dubhe Merak website, including product information, enquiries and intellectual property.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage("terms-and-conditions"), {
+    path: "/terms-and-conditions",
+    title: "Terms of Use",
+    description: "The terms that apply when you use the Dubhe Merak website, including product information, enquiries and intellectual property.",
+  });
+}
 
 // Draft for legal review, including the site-implementation conditions raised in the 03 Dec meeting.
 const sections: LegalSection[] = [
@@ -81,6 +84,6 @@ const sections: LegalSection[] = [
 
 export default async function TermsPage() {
   // Hero from the Page Banners module ("terms-and-conditions"); built-in heading and a plain navy band where it has none.
-  const banner = await getBannerHero("terms-and-conditions");
-  return <LegalPage banner={banner} title="Terms of Use" intro="The terms that apply when you use this website." updated="4 December 2026" sections={sections} />;
+  const [banner, page] = await Promise.all([getBannerHero("terms-and-conditions"), getPage("terms-and-conditions")]);
+  return <LegalPage banner={banner} page={page} title="Terms of Use" intro="The terms that apply when you use this website." updated="4 December 2026" sections={sections} />;
 }

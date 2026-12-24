@@ -26,6 +26,8 @@ export type ApiPageDetail = {
   excerpt: string | null;
   /** Sanitised HTML. */
   content: string | null;
+  /** ISO 8601. */
+  updated_at?: string | null;
   seo?: ApiSeo | null;
   /** Only on `about-us`; null until saved in the admin. */
   about?: ApiAbout | null;

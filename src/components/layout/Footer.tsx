@@ -37,7 +37,7 @@ export async function Footer() {
             <p className="font-sans text-base leading-6 font-light md:text-lg">{footer.body}</p>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-16 gap-y-10 text-sm sm:flex sm:gap-16">
+          <nav aria-label="Footer" className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-10 text-sm sm:flex sm:gap-16">
             {footer.groups.map((g) => (
               <div key={g.title} data-reveal className="flex flex-col gap-4">
                 <p className="font-sans font-bold tracking-[1px] text-brand uppercase">{g.title}</p>

@@ -90,7 +90,7 @@ All animation is in client components via `useGSAP` and runs only under `prefers
 | `/testimonials` | All testimonial cards |
 | `/faq` | Grouped accordion from `lib/faq.ts` |
 | `/contact` | Enquiry form, contact card (address with PIN, socials, CIN/GSTIN), service request form + Cal.com booking, click-to-load map |
-| `/privacy`, `/terms`, `/cookie-policy` | Legal pages on one template (`components/inner/LegalPage.tsx`) — drafts for legal review |
+| `/privacy-policy`, `/terms-and-conditions`, `/cookie-policy` | Legal pages on one template (`components/inner/LegalPage.tsx`). Copy (one numbered section per H2), title and SEO come from the CMS Pages module; the built-in drafts (for legal review) show until a page has content there |
 | 404 | Branded `app/not-found.tsx` |
 
 The navbar has dropdowns for Technology, Products and Media. Every inner page ends with the compact **CTA banner** (WhatsApp, Get in touch, Read FAQs); the homepage keeps its larger contact section, also with an FAQ button. A small cookie toast (Accept / Reject / Customise / View details) stores the choice in `localStorage`; Google Maps only loads on click or with "embedded content" consent.
