@@ -12,7 +12,7 @@ export const company = {
   legalName: "Dubhe Merak Private Limited",
   shortName: "Dubhe Merak Pvt Ltd",
   cin: "U41000KL2020PTC000000",
-  gstin: "32AAAAA0000A1Z5",
+  gstin: "32AATFN2993G1ZV",
   patent: { status: "Patent pending", application: "202641000000" },
   // Road name to be confirmed against company records ("August Nursing Road" vs "August Nursing Home Road").
   address: {

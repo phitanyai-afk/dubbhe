@@ -89,6 +89,7 @@ export default async function ContactPage() {
               </a>
               <p className="font-sans text-sm leading-5 text-white/55">{company.hours}</p>
             </div>
+            
             <div className="flex flex-wrap gap-2">
               <a
                 href={contact.whatsappHref}
