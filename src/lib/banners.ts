@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 
 /** A page's slug in the CMS Pages module (`/pages`), e.g. "home", "about-us", "privacy-policy". */
 export type BannerPageKey = string;
@@ -16,8 +16,15 @@ export type PageBanner = {
 async function fetchPageBanners(page: BannerPageKey): Promise<PageBanner[]> {
   "use cache";
   cacheLife("minutes");
-  const { data } = await api<{ data: PageBanner[] }>(`banners/${page}`);
-  return [...data].sort((a, b) => a.sort_order - b.sort_order);
+  // A page the CMS doesn't know has no banners. Caught here because an error thrown inside
+  // the cache fails the build even when the caller catches it.
+  try {
+    const { data } = await api<{ data: PageBanner[] }>(`banners/${page}`);
+    return [...data].sort((a, b) => a.sort_order - b.sort_order);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return [];
+    throw err;
+  }
 }
 
 /**

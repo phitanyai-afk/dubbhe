@@ -12,8 +12,8 @@ export const metadata: Metadata = staticMetadata("/news-events", {
 });
 
 export default async function NewsPage() {
-  // Hero from the Page Banners module ("news"); built-in image / heading / subheading where it has none.
-  const banner = await getBannerHero("news");
+  // Hero from the Page Banners module ("news-events"); built-in image / heading / subheading where it has none.
+  const banner = await getBannerHero("news-events");
   const [news, filters] = await Promise.all([getPosts("news"), getPostFilters("news")]);
 
   return (
