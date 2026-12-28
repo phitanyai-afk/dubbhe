@@ -120,14 +120,14 @@ export default async function ContactPage() {
               <SocialLinks />
             </div>
             <span aria-hidden className="h-px bg-white/12" />
-            <dl className="grid grid-cols-2 gap-4 font-sans text-sm leading-5">
+            <dl className="grid md:grid-cols-2 gap-4 font-sans text-sm leading-5">
               <div>
                 <dt className="text-white/40">CIN</dt>
-                <dd className="text-white/80">{company.cin}</dd>
+                <dd className="text-white/80 break-all">{company.cin}</dd>
               </div>
               <div>
                 <dt className="text-white/40">GSTIN</dt>
-                <dd className="text-white/80">{company.gstin}</dd>
+                <dd className="text-white/80 break-all">{company.gstin}</dd>
               </div>
             </dl>
           </aside>
