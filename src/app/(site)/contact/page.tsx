@@ -65,9 +65,29 @@ export default async function ContactPage() {
 
           <aside data-reveal aria-label="Contact details" className="flex h-fit flex-col gap-7 bg-[#080e16] px-6 py-10 text-white sm:px-10 sm:py-12">
             <div className="flex flex-col gap-2">
-              <p className={label}>Corporate office</p>
+              <p className={label}>Brand Name</p>
+              <div className="font-display text-[22px] leading-[30px] font-light hover:text-brand">
+                Dubhe Richus
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className={label}>Legal Business Name</p>
+              <div className="font-display text-[22px] leading-[30px] font-light hover:text-brand">
+                New Dubhe Richus
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className={label}>Business Consitution</p>
+              <div className="font-display text-[22px] leading-[30px] font-light hover:text-brand">
+                Partnership Firm
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              {/* <p className={label}>Corporate office</p> */}
+              <p className={label}>Registered Business Address</p>
+
               <address className="font-display text-[22px] leading-[30px] font-light not-italic">
-                <span className="block">{company.legalName}</span>
+                {/* <span className="block">{company.legalName}</span> */}
                 {contact.address.lines.map((l) => (
                   <span key={l} className="block">
                     {l}
@@ -120,14 +140,18 @@ export default async function ContactPage() {
               <SocialLinks />
             </div>
             <span aria-hidden className="h-px bg-white/12" />
-            <dl className="grid md:grid-cols-2 gap-4 font-sans text-sm leading-5">
-              <div>
+            <dl className="grid md:grid-cols-1 gap-4 font-sans text-sm leading-5">
+              {/* <div>
                 <dt className="text-white/40">CIN</dt>
                 <dd className="text-white/80 break-all">{company.cin}</dd>
-              </div>
+              </div> */}
               <div>
                 <dt className="text-white/40">GSTIN</dt>
                 <dd className="text-white/80 break-all">{company.gstin}</dd>
+              </div>
+              <div>
+                <dt className="text-white/40">Nature of business</dt>
+                <dd className="text-white/80 break-all">Water Treatement Solutions, Effluent Treatment Plants(ETP), Sewage Treatment Plants(STP), and related services</dd>
               </div>
             </dl>
           </aside>
