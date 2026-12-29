@@ -151,7 +151,7 @@ export default async function ContactPage() {
               </div>
               <div>
                 <dt className="text-white/40">Nature of business</dt>
-                <dd className="text-white/80 break-all">Water Treatement Solutions, Effluent Treatment Plants(ETP), Sewage Treatment Plants(STP), and related services</dd>
+                <dd className="text-white/80 ">Water Treatement Solutions, Effluent Treatment Plants(ETP), Sewage Treatment Plants(STP), and related services</dd>
               </div>
             </dl>
           </aside>
